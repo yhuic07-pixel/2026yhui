@@ -1,0 +1,2052 @@
+<!DOCTYPE html>
+<html lang="zh-TW" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>下班後半小時！上班族美味健康食譜指南</title>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Noto+Sans+TC:wght@300;400;500;700;900&display=swap" rel="stylesheet">
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- FontAwesome for awesome UI icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'Noto Sans TC', 'sans-serif'],
+                    },
+                    colors: {
+                        primary: {
+                            50: '#f4fbf7',
+                            100: '#e3f7ec',
+                            500: '#10b981', // Emerald green representing fresh ingredients
+                            600: '#059669',
+                            700: '#047857',
+                        },
+                        secondary: {
+                            50: '#fffbf0',
+                            100: '#fef3c7',
+                            500: '#f59e0b', // Warm Amber representing delicious food
+                            600: '#d97706',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        .glass-card {
+            background: rgba(255, 255, 255, 0.85);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.4);
+        }
+        .dark-glass {
+            background: rgba(15, 23, 42, 0.9);
+            backdrop-filter: blur(12px);
+        }
+        .recipe-tab-active {
+            border-bottom: 3px solid #10b981;
+            color: #10b981;
+        }
+        /* Custom scrollbar for better UX */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f5f9;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8;
+        }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 font-sans min-h-screen flex flex-col antialiased">
+
+    <!-- Toast Notification Box (Custom alert alternative) -->
+    <div id="toast-container" class="fixed top-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+    <!-- HEADER / NAVIGATION -->
+    <header class="sticky top-0 z-40 bg-white/90 backdrop-blur-md border-b border-slate-100 shadow-sm transition-all duration-300">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex items-center justify-between h-16 sm:h-20">
+                <!-- Logo -->
+                <div class="flex items-center space-x-3 cursor-pointer" onclick="window.scrollTo({top: 0, behavior: 'smooth'})">
+                    <div class="bg-gradient-to-tr from-primary-500 to-secondary-500 text-white p-2.5 rounded-2xl shadow-md flex items-center justify-center transform hover:scale-105 transition duration-200">
+                        <i class="fa-solid fa-utensils text-xl"></i>
+                    </div>
+                    <div>
+                        <span class="text-xl font-black bg-clip-text text-transparent bg-gradient-to-r from-primary-600 to-secondary-600 tracking-wide">
+                            下班後半小時
+                        </span>
+                        <p class="text-xs text-slate-400 font-medium">快速 • 減脂 • 療癒健康食譜</p>
+                    </div>
+                </div>
+
+                <!-- Desktop Navigation -->
+                <nav class="hidden md:flex items-center space-x-8 text-sm font-semibold text-slate-600">
+                    <a href="#recipe-explorer" class="hover:text-primary-500 transition duration-150 flex items-center gap-1.5"><i class="fa-solid fa-compass"></i> 探索食譜</a>
+                    <a href="#fridge-matcher" class="hover:text-primary-500 transition duration-150 flex items-center gap-1.5"><i class="fa-solid fa-kitchen-set"></i> 冰箱配對</a>
+                    <a href="#ai-chef-section" class="text-indigo-600 hover:text-indigo-700 transition duration-150 flex items-center gap-1.5 font-bold"><i class="fa-solid fa-wand-magic-sparkles animate-pulse"></i> AI 智慧助廚</a>
+                    <a href="#meal-planner" class="hover:text-primary-500 transition duration-150 flex items-center gap-1.5"><i class="fa-solid fa-calendar-week"></i> 每週規劃</a>
+                    <a href="#shopping-list-section" class="hover:text-primary-500 transition duration-150 flex items-center gap-1.5 relative">
+                        <i class="fa-solid fa-basket-shopping"></i> 待買清單
+                        <span id="cart-badge" class="absolute -top-2 -right-3 bg-red-500 text-white text-[10px] w-4 h-4 rounded-full flex items-center justify-center hidden">0</span>
+                    </a>
+                </nav>
+
+                <!-- Actions -->
+                <div class="flex items-center space-x-3">
+                    <button onclick="getRandomRecipe()" class="bg-primary-50 hover:bg-primary-100 text-primary-600 font-bold py-2 px-4 rounded-full text-xs sm:text-sm border border-primary-200 transition duration-200 flex items-center gap-1.5 shadow-sm">
+                        <i class="fa-solid fa-dice"></i> 今晚吃啥？
+                    </button>
+                    <!-- Mobile Menu Button -->
+                    <button id="mobile-menu-btn" class="md:hidden text-slate-600 p-2 hover:bg-slate-100 rounded-lg focus:outline-none">
+                        <i class="fa-solid fa-bars text-xl"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Mobile Navigation Drawer -->
+        <div id="mobile-menu" class="hidden md:hidden bg-white border-t border-slate-100 py-3 px-4 shadow-inner space-y-2">
+            <a href="#recipe-explorer" onclick="toggleMobileMenu()" class="block py-2.5 px-4 rounded-xl text-slate-700 hover:bg-primary-50 hover:text-primary-600 font-medium transition"><i class="fa-solid fa-compass mr-2"></i> 探索食譜</a>
+            <a href="#fridge-matcher" onclick="toggleMobileMenu()" class="block py-2.5 px-4 rounded-xl text-slate-700 hover:bg-primary-50 hover:text-primary-600 font-medium transition"><i class="fa-solid fa-kitchen-set mr-2"></i> 冰箱配對</a>
+            <a href="#ai-chef-section" onclick="toggleMobileMenu()" class="block py-2.5 px-4 rounded-xl text-indigo-700 hover:bg-indigo-50 font-bold transition"><i class="fa-solid fa-wand-magic-sparkles mr-2 animate-pulse"></i> AI 智慧助廚</a>
+            <a href="#meal-planner" onclick="toggleMobileMenu()" class="block py-2.5 px-4 rounded-xl text-slate-700 hover:bg-primary-50 hover:text-primary-600 font-medium transition"><i class="fa-solid fa-calendar-week mr-2"></i> 每週規劃</a>
+            <a href="#shopping-list-section" onclick="toggleMobileMenu()" class="block py-2.5 px-4 rounded-xl text-slate-700 hover:bg-primary-50 hover:text-primary-600 font-medium transition"><i class="fa-solid fa-basket-shopping mr-2"></i> 待買清單</a>
+        </div>
+    </header>
+
+    <main class="flex-grow">
+        <!-- HERO SECTION -->
+        <section class="relative bg-gradient-to-b from-primary-50/70 via-white to-slate-50 py-12 sm:py-20 overflow-hidden">
+            <div class="absolute inset-0 z-0 pointer-events-none opacity-20">
+                <div class="absolute top-10 right-10 w-72 h-72 bg-secondary-200 rounded-full mix-blend-multiply filter blur-3xl animate-blob"></div>
+                <div class="absolute bottom-10 left-10 w-72 h-72 bg-primary-200 rounded-full mix-blend-multiply filter blur-3xl animate-blob animation-delay-2000"></div>
+            </div>
+
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
+                    <!-- Text Area -->
+                    <div class="lg:col-span-7 space-y-6 text-center lg:text-left">
+                        <div class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-primary-100/80 border border-primary-200 text-primary-700 text-xs sm:text-sm font-semibold tracking-wide">
+                            <span class="flex h-2 w-2 relative">
+                                <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-primary-400 opacity-75"></span>
+                                <span class="relative inline-flex rounded-full h-2 w-2 bg-primary-500"></span>
+                            </span>
+                            專為台灣上班族打造的 15 - 30 分鐘神仙快手菜
+                        </div>
+                        <h1 class="text-3xl sm:text-5xl lg:text-6xl font-black text-slate-900 leading-tight">
+                            拖著疲憊身軀下班，<br>也能用 <span class="text-primary-500 underline decoration-secondary-400 decoration-wavy decoration-2">美味健康</span> 犒賞自己！
+                        </h1>
+                        <p class="text-base sm:text-lg text-slate-600 max-w-xl mx-auto lg:mx-0 font-medium leading-relaxed">
+                            拒絕每天油膩外送。這裡為你精選高纖、高蛋白、低碳水，且只需最少鍋具、最省時的美味食譜。讓下班後的廚房時光，成為最療癒的舒壓儀式。
+                        </p>
+                        
+                        <!-- Quick Search & CTAs -->
+                        <div class="flex flex-col sm:flex-row items-center justify-center lg:justify-start gap-4 pt-4">
+                            <a href="#recipe-explorer" class="w-full sm:w-auto px-8 py-4 bg-primary-500 hover:bg-primary-600 text-white font-bold rounded-2xl shadow-lg hover:shadow-xl hover:shadow-primary-100 transition duration-200 transform hover:-translate-y-0.5 text-center flex items-center justify-center gap-2">
+                                <i class="fa-solid fa-magnifying-glass"></i> 開始找食譜
+                            </a>
+                            <a href="#fridge-matcher" class="w-full sm:w-auto px-8 py-4 bg-white hover:bg-slate-50 text-slate-700 font-bold rounded-2xl border border-slate-200 shadow-sm transition duration-200 text-center flex items-center justify-center gap-2">
+                                <i class="fa-solid fa-kitchen-set text-secondary-500"></i> 用手邊食材配對
+                            </a>
+                        </div>
+
+                        <!-- Mini Stats -->
+                        <div class="grid grid-cols-3 gap-4 pt-8 max-w-md mx-auto lg:mx-0">
+                            <div class="bg-white p-3.5 rounded-2xl border border-slate-100 shadow-sm">
+                                <p class="text-2xl sm:text-3xl font-extrabold text-primary-500">15</p>
+                                <p class="text-xs text-slate-400 font-semibold">分鐘最快出餐</p>
+                            </div>
+                            <div class="bg-white p-3.5 rounded-2xl border border-slate-100 shadow-sm">
+                                <p class="text-2xl sm:text-3xl font-extrabold text-secondary-500">500↓</p>
+                                <p class="text-xs text-slate-400 font-semibold">單餐大卡控卡</p>
+                            </div>
+                            <div class="bg-white p-3.5 rounded-2xl border border-slate-100 shadow-sm">
+                                <p class="text-2xl sm:text-3xl font-extrabold text-blue-500">1</p>
+                                <p class="text-xs text-slate-400 font-semibold">一鍋到底好清洗</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Visual Area -->
+                    <div class="lg:col-span-5 relative">
+                        <div class="relative mx-auto max-w-[380px] sm:max-w-[450px]">
+                            <!-- Main Circle Image Backdrop -->
+                            <div class="absolute -inset-1 bg-gradient-to-tr from-primary-400 to-secondary-400 rounded-full blur-2xl opacity-30 animate-pulse"></div>
+                            <div class="relative bg-white p-4 rounded-[2.5rem] shadow-2xl border border-slate-100">
+                                <img src="https://images.unsplash.com/photo-1546069901-ba9599a7e63c?auto=format&fit=crop&w=800&q=80" alt="Healthy Plate" class="rounded-[2rem] w-full object-cover aspect-square shadow-inner" id="hero-image" onerror="this.onerror=null;this.src='https://placehold.co/600x600/10b981/ffffff?text=Healthy+Plate';">
+                                
+                                <!-- Floating Widget 1 -->
+                                <div class="absolute -bottom-4 -left-6 bg-white/95 backdrop-blur-md py-3 px-4 rounded-2xl shadow-xl border border-slate-100 flex items-center gap-3 animate-bounce" style="animation-duration: 4s;">
+                                    <div class="bg-orange-100 p-2 rounded-xl text-orange-500">
+                                        <i class="fa-solid fa-fire text-lg"></i>
+                                    </div>
+                                    <div>
+                                        <p class="text-xs text-slate-400 font-bold">高蛋白低GI</p>
+                                        <p class="text-sm font-black text-slate-800">無負擔美味</p>
+                                    </div>
+                                </div>
+
+                                <!-- Floating Widget 2 -->
+                                <div class="absolute -top-4 -right-6 bg-white/95 backdrop-blur-md py-3 px-4 rounded-2xl shadow-xl border border-slate-100 flex items-center gap-3 animate-pulse">
+                                    <div class="bg-green-100 p-2 rounded-xl text-green-500">
+                                        <i class="fa-solid fa-seedling text-lg"></i>
+                                    </div>
+                                    <div>
+                                        <p class="text-xs text-slate-400 font-bold">每日蔬菜補給</p>
+                                        <p class="text-sm font-black text-slate-800">膳食纖維UP</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- FRIDGE MATCHER SECTION -->
+        <section id="fridge-matcher" class="py-16 bg-white border-y border-slate-100 scroll-mt-20">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="text-center max-w-3xl mx-auto mb-10">
+                    <h2 class="text-3xl font-black text-slate-900 mb-3 flex items-center justify-center gap-2">
+                        <i class="fa-solid fa-kitchen-set text-primary-500"></i> 冰箱食材速配器
+                    </h2>
+                    <p class="text-slate-500 font-medium">
+                        下班精疲力竭？勾選你冰箱現有的食材，我們幫你秒速配對今天最快能上桌的菜色！
+                    </p>
+                </div>
+
+                <div class="max-w-4xl mx-auto bg-gradient-to-tr from-slate-50 to-emerald-50/30 p-6 sm:p-8 rounded-3xl border border-slate-100 shadow-md">
+                    <!-- Ingredients Checkbox Categories -->
+                    <div class="space-y-6">
+                        <!-- Proteins -->
+                        <div>
+                            <h4 class="text-xs font-bold text-slate-400 uppercase tracking-widest mb-3 flex items-center gap-1.5">
+                                <i class="fa-solid fa-egg text-amber-500"></i> 蛋白質類
+                            </h4>
+                            <div class="flex flex-wrap gap-2" id="protein-tags">
+                                <!-- Tags will be loaded by JS -->
+                            </div>
+                        </div>
+
+                        <!-- Vegetables -->
+                        <div>
+                            <h4 class="text-xs font-bold text-slate-400 uppercase tracking-widest mb-3 flex items-center gap-1.5">
+                                <i class="fa-solid fa-carrot text-orange-500"></i> 蔬菜時蔬
+                            </h4>
+                            <div class="flex flex-wrap gap-2" id="veg-tags">
+                                <!-- Tags will be loaded by JS -->
+                            </div>
+                        </div>
+
+                        <!-- Carbs & Others -->
+                        <div>
+                            <h4 class="text-xs font-bold text-slate-400 uppercase tracking-widest mb-3 flex items-center gap-1.5">
+                                <i class="fa-solid fa-wheat-awn text-yellow-600"></i> 澱粉與副食
+                            </h4>
+                            <div class="flex flex-wrap gap-2" id="carb-tags">
+                                <!-- Tags will be loaded by JS -->
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Actions -->
+                    <div class="mt-8 pt-6 border-t border-slate-200/60 flex flex-col sm:flex-row items-center justify-between gap-4">
+                        <div class="text-sm text-slate-500 font-medium">
+                            已選擇 <span id="selected-ingredients-count" class="font-bold text-primary-600">0</span> 個食材
+                        </div>
+                        <div class="flex gap-2.5 w-full sm:w-auto">
+                            <button onclick="clearSelectedIngredients()" class="w-1/2 sm:w-auto px-5 py-3 text-slate-500 hover:text-slate-800 font-bold text-sm transition">
+                                清空重選
+                            </button>
+                            <button onclick="matchRecipesByIngredients()" class="w-1/2 sm:w-auto px-6 py-3 bg-primary-500 hover:bg-primary-600 text-white font-bold rounded-xl shadow-md transition flex items-center justify-center gap-2">
+                                <i class="fa-solid fa-wand-magic-sparkles"></i> 推薦最適食譜
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- AI SMART CHEF SECTION -->
+        <section id="ai-chef-section" class="py-16 bg-gradient-to-tr from-indigo-50/70 via-white to-violet-50/50 border-b border-slate-100 scroll-mt-20">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="text-center max-w-3xl mx-auto mb-10">
+                    <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-indigo-100 text-indigo-700 text-xs font-bold tracking-wide mb-3">
+                        <i class="fa-solid fa-bolt"></i> Gemini Core AI 驅動
+                    </span>
+                    <h2 class="text-3xl font-black text-slate-900 mb-3 flex items-center justify-center gap-2">
+                        <i class="fa-solid fa-wand-magic-sparkles text-indigo-600 animate-pulse"></i> AI 智慧健康助廚
+                    </h2>
+                    <p class="text-slate-500 font-medium">
+                        冰箱剩餘食材太冷門？或者對瘦身飲食有疑惑？讓全能 AI 營養主廚一秒為您量身打造專屬菜單！
+                    </p>
+                </div>
+
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+                    <!-- AI Control Inputs (Left) -->
+                    <div class="lg:col-span-5 bg-white p-6 sm:p-8 rounded-3xl border border-indigo-100/60 shadow-lg space-y-6">
+                        <h3 class="text-lg font-bold text-slate-900 flex items-center gap-2 border-b border-slate-100 pb-3">
+                            <i class="fa-solid fa-shrimp text-indigo-500"></i> 15分鐘 AI 點石成金食譜
+                        </h3>
+                        
+                        <!-- Ingredient Text Input -->
+                        <div class="space-y-2">
+                            <label class="block text-xs font-black text-slate-500 uppercase tracking-wider">輸入您手邊的現有食材：</label>
+                            <textarea id="ai-ingredients-input" rows="3" placeholder="例如：雞胸肉、櫛瓜、大蒜、小番茄 (或從上方冰箱速配器點選後，點擊下方同步按鈕！)" class="w-full p-3.5 bg-slate-50 border border-slate-200 rounded-2xl focus:outline-none focus:ring-2 focus:ring-indigo-500 text-sm transition font-medium"></textarea>
+                            <div class="flex justify-between items-center">
+                                <button onclick="syncFromFridgeMatcher()" class="text-xs text-indigo-600 hover:text-indigo-700 font-bold flex items-center gap-1 transition">
+                                    <i class="fa-solid fa-arrows-rotate"></i> 一鍵同步冰箱速配食材
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Diet & Goal Preferences -->
+                        <div class="space-y-4">
+                            <div>
+                                <label class="block text-xs font-black text-slate-500 uppercase tracking-wider mb-2">飲食訴求 / 減脂目標：</label>
+                                <select id="ai-diet-pref" class="w-full py-2.5 px-3 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500 text-sm font-medium text-slate-600 bg-slate-50">
+                                    <option value="均衡低卡飲食">均衡低卡健康餐 (控制在 450 卡內)</option>
+                                    <option value="生酮/低碳高蛋白">生酮 / 低碳高脂 (高優質蛋白增肌)</option>
+                                    <option value="純素/蔬食輕盈">高纖低卡蔬食 (健康清爽無負擔)</option>
+                                    <option value="低GI抗炎飲食">低 GI 穩定血糖與抗發炎飲食</option>
+                                </select>
+                            </div>
+
+                            <div>
+                                <label class="block text-xs font-black text-slate-500 uppercase tracking-wider mb-2">烹飪器具限制：</label>
+                                <select id="ai-appliance-pref" class="w-full py-2.5 px-3 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500 text-sm font-medium text-slate-600 bg-slate-50">
+                                    <option value="一鍋到底 (洗最少碗)">一鍋到底 (不佔水槽、洗最少碗)</option>
+                                    <option value="氣炸鍋 / 烤箱 (免看火)">氣炸鍋或烤箱 (免看火、無油煙)</option>
+                                    <option value="基本電磁爐 / 瓦斯爐單鍋">快速煎炒拌 (最基本廚具輕鬆烹飪)</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <!-- Generate Button -->
+                        <button onclick="generateAIRecipe()" class="w-full py-4 bg-indigo-600 hover:bg-indigo-700 text-white font-bold rounded-2xl shadow-md shadow-indigo-100 hover:shadow-lg transition duration-200 flex items-center justify-center gap-2">
+                            <i class="fa-solid fa-wand-magic-sparkles animate-pulse"></i> 召喚 AI 營養主廚開菜單！
+                        </button>
+                    </div>
+
+                    <!-- AI Result Output (Right) -->
+                    <div class="lg:col-span-7 bg-white p-6 sm:p-8 rounded-3xl border border-indigo-100/60 shadow-lg min-h-[450px] flex flex-col justify-between">
+                        <div id="ai-recipe-result-container" class="space-y-6">
+                            <!-- AI Welcome Initial State -->
+                            <div class="text-center py-16 space-y-4" id="ai-recipe-placeholder">
+                                <div class="w-20 h-20 bg-indigo-50 text-indigo-500 rounded-full flex items-center justify-center mx-auto text-3xl">
+                                    <i class="fa-solid fa-kitchen-set animate-pulse"></i>
+                                </div>
+                                <div class="space-y-1">
+                                    <h4 class="text-base font-bold text-slate-800">尚未生成 AI 食譜</h4>
+                                    <p class="text-xs text-slate-400 max-w-md mx-auto">請在左側填寫或點選同步食材，AI 會透過 Gemini 智能模型為您精細調配、編寫一份與本站功能完美契合的專屬快手食譜！</p>
+                                </div>
+                            </div>
+
+                            <!-- AI Loading State -->
+                            <div class="hidden text-center py-20 space-y-4" id="ai-recipe-loading">
+                                <div class="relative w-16 h-16 mx-auto">
+                                    <div class="absolute inset-0 border-4 border-indigo-100 rounded-full"></div>
+                                    <div class="absolute inset-0 border-4 border-t-indigo-600 rounded-full animate-spin"></div>
+                                </div>
+                                <div class="space-y-1">
+                                    <h4 class="text-base font-bold text-slate-800 animate-pulse">AI 主廚正在計算營養卡路里並設計步驟...</h4>
+                                    <p class="text-xs text-slate-400">正在生成高精度結構化食譜，大約需 5-8 秒...</p>
+                                </div>
+                            </div>
+
+                            <!-- AI Recipe Content (Rendered via JS) -->
+                            <div id="ai-recipe-content" class="hidden space-y-6">
+                                <!-- Dynamic elements will be inserted here -->
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Chatbot / Q&A Section -->
+                <div class="mt-12 bg-slate-900 text-slate-100 rounded-[2.5rem] p-6 sm:p-8 shadow-2xl relative overflow-hidden">
+                    <div class="absolute -right-16 -top-16 w-48 h-48 bg-indigo-500/20 rounded-full blur-3xl"></div>
+                    <div class="absolute -left-16 -bottom-16 w-48 h-48 bg-emerald-500/10 rounded-full blur-3xl"></div>
+                    
+                    <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center relative z-10">
+                        <div class="lg:col-span-5 space-y-4">
+                            <span class="px-2.5 py-1 rounded-md bg-indigo-500/20 border border-indigo-500/30 text-indigo-300 text-xs font-bold tracking-wider inline-block">24H 營養廚藝顧問</span>
+                            <h3 class="text-2xl font-black text-white">下班後的廚房智慧諮詢</h3>
+                            <p class="text-sm text-slate-300 leading-relaxed">
+                                對減肥飲食、運動後進食、熱量控制有疑問？想了解食材怎麼替代或如何去腥醃製？歡迎直接向 AI 營養顧問提問！
+                            </p>
+                            <!-- Preset helper tags -->
+                            <div class="flex flex-wrap gap-2 pt-2">
+                                <button onclick="fillChatInput('雞胸肉怎麼醃製才不會乾柴？')" class="px-3 py-1 bg-slate-800 hover:bg-slate-700 text-xs rounded-full border border-slate-700 hover:border-slate-600 transition text-slate-300">🍗 醃肉不柴</button>
+                                <button onclick="fillChatInput('外食族下班後如何搭配168斷食晚餐？')" class="px-3 py-1 bg-slate-800 hover:bg-slate-700 text-xs rounded-full border border-slate-700 hover:border-slate-600 transition text-slate-300">⏱️ 168晚餐</button>
+                                <button onclick="fillChatInput('可以用什麼更健康的食材代替精緻白米飯？')" class="px-3 py-1 bg-slate-800 hover:bg-slate-700 text-xs rounded-full border border-slate-700 hover:border-slate-600 transition text-slate-300">🍚 低GI代替澱粉</button>
+                            </div>
+                        </div>
+
+                        <div class="lg:col-span-7 bg-slate-800/90 rounded-2xl border border-slate-700/60 p-4 flex flex-col h-[320px]">
+                            <!-- Chat Screen -->
+                            <div id="ai-chat-screen" class="flex-grow overflow-y-auto space-y-3 pr-1 text-sm custom-scrollbar max-h-[220px]">
+                                <div class="flex gap-2.5 max-w-[85%]">
+                                    <div class="bg-indigo-600 text-white p-2.5 rounded-2xl rounded-tl-none font-medium text-xs leading-relaxed">
+                                        哈囉！我是您的 AI 廚藝與營養顧問。今晚有什麼料理上的疑難雜症、或是想知道更健康的自煮配方嗎？
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <!-- Chat Input bar -->
+                            <div class="mt-3 pt-3 border-t border-slate-700/60 flex gap-2">
+                                <input type="text" id="ai-chat-input" onkeypress="handleChatKeyPress(event)" placeholder="輸入您的烹飪、營養或減重疑惑..." class="flex-grow bg-slate-900 border border-slate-700 rounded-xl px-4 py-2.5 text-xs text-white focus:outline-none focus:ring-1 focus:ring-indigo-500">
+                                <button onclick="sendChatToAI()" class="bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-xs px-4 py-2.5 rounded-xl transition flex items-center gap-1">
+                                    發送 <i class="fa-solid fa-paper-plane text-[10px]"></i>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </section>
+
+        <!-- RECIPE EXPLORER SECTION -->
+        <section id="recipe-explorer" class="py-16 scroll-mt-20">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                <!-- Header with Search -->
+                <div class="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-10">
+                    <div>
+                        <h2 class="text-3xl font-black text-slate-900 mb-2 flex items-center gap-2">
+                            <i class="fa-solid fa-fire-burner text-secondary-500 animate-pulse"></i> 探索快手健康食譜
+                        </h2>
+                        <p class="text-slate-500 font-medium">
+                            依據時間、熱量或喜好精準篩選，讓下班烹飪不慌不忙
+                        </p>
+                    </div>
+
+                    <!-- Search Bar -->
+                    <div class="relative w-full md:max-w-md">
+                        <span class="absolute inset-y-0 left-0 flex items-center pl-3 pointer-events-none text-slate-400">
+                            <i class="fa-solid fa-magnifying-glass"></i>
+                        </span>
+                        <input type="text" id="recipe-search-input" oninput="filterRecipes()" placeholder="搜尋食材或料理名稱... (例：雞胸肉、櫛瓜)" class="w-full pl-10 pr-4 py-3 bg-white border border-slate-200 rounded-2xl focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-primary-500 shadow-sm transition">
+                    </div>
+                </div>
+
+                <!-- Interactive Filters -->
+                <div class="bg-white p-5 rounded-3xl border border-slate-100 shadow-sm space-y-4 mb-8">
+                    <!-- Category Tabs (Diet) -->
+                    <div class="flex flex-wrap items-center gap-2 border-b border-slate-100 pb-4">
+                        <span class="text-xs font-bold text-slate-400 uppercase tracking-wider mr-2">飲食特色:</span>
+                        <button onclick="setFilterDiet('all')" class="diet-tab-btn active px-4 py-1.5 rounded-full text-xs sm:text-sm font-semibold border transition duration-200 bg-primary-50 border-primary-200 text-primary-700">全部食譜</button>
+                        <button onclick="setFilterDiet('low-carb')" class="diet-tab-btn px-4 py-1.5 rounded-full text-xs sm:text-sm font-semibold border border-slate-200 hover:border-primary-300 text-slate-600 transition duration-200">低碳水 <span class="text-[10px] opacity-70">Low Carb</span></button>
+                        <button onclick="setFilterDiet('high-protein')" class="diet-tab-btn px-4 py-1.5 rounded-full text-xs sm:text-sm font-semibold border border-slate-200 hover:border-primary-300 text-slate-600 transition duration-200">高蛋白 <span class="text-[10px] opacity-70">Protein+</span></button>
+                        <button onclick="setFilterDiet('vegetarian')" class="diet-tab-btn px-4 py-1.5 rounded-full text-xs sm:text-sm font-semibold border border-slate-200 hover:border-primary-300 text-slate-600 transition duration-200">蔬食輕盈 <span class="text-[10px] opacity-70">Veggie</span></button>
+                    </div>
+
+                    <!-- Advanced Filters (Time & Cooking Type) -->
+                    <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4 text-sm pt-2">
+                        <!-- Cooking Time Filter -->
+                        <div class="flex items-center gap-3">
+                            <span class="text-xs font-bold text-slate-400 uppercase tracking-wider min-w-[70px]">烹飪時間:</span>
+                            <select id="filter-time" onchange="filterRecipes()" class="w-full py-2 px-3 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-primary-500 transition text-slate-600 font-medium">
+                                <option value="all">不限時間</option>
+                                <option value="15">15 分鐘內快手</option>
+                                <option value="20">20 分鐘內搞定</option>
+                                <option value="30">30 分鐘大菜</option>
+                            </select>
+                        </div>
+
+                        <!-- Tool/Method Filter -->
+                        <div class="flex items-center gap-3">
+                            <span class="text-xs font-bold text-slate-400 uppercase tracking-wider min-w-[70px]">烹飪方式:</span>
+                            <select id="filter-method" onchange="filterRecipes()" class="w-full py-2 px-3 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-primary-500 transition text-slate-600 font-medium">
+                                <option value="all">不限方式</option>
+                                <option value="one-pot">一鍋到底（洗最少碗）</option>
+                                <option value="air-fryer">氣炸鍋 / 烤箱（免看火）</option>
+                                <option value="pan-fry">經典煎炒拌</option>
+                            </select>
+                        </div>
+
+                        <!-- Reset Button & Counter -->
+                        <div class="flex items-center justify-between sm:justify-end gap-3 sm:col-span-2 md:col-span-1">
+                            <span class="text-xs text-slate-400 font-medium">
+                                篩選出 <span id="filtered-count" class="font-bold text-primary-500">0</span> 款推薦食譜
+                            </span>
+                            <button onclick="resetFilters()" class="px-3.5 py-1.5 text-xs text-slate-500 hover:text-primary-500 font-semibold border border-slate-200 rounded-lg hover:border-primary-100 transition">
+                                重設篩選
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Recipe Cards Grid -->
+                <div id="recipe-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8">
+                    <!-- Dynamic Recipe Cards go here -->
+                </div>
+
+                <!-- Empty State -->
+                <div id="recipe-empty-state" class="hidden text-center py-16 bg-white rounded-3xl border border-dashed border-slate-200">
+                    <div class="text-4xl text-slate-300 mb-3"><i class="fa-solid fa-magnifying-glass"></i></div>
+                    <h3 class="text-lg font-bold text-slate-700">找不到符合條件的食譜</h3>
+                    <p class="text-slate-400 text-sm mt-1">試著更換其他食材或清除篩選條件喔！</p>
+                    <button onclick="resetFilters()" class="mt-4 px-5 py-2 bg-primary-500 text-white text-sm font-bold rounded-xl shadow">清空所有篩選</button>
+                </div>
+            </div>
+        </section>
+
+        <!-- PLANNER & SHOPPING LIST CONTAINER -->
+        <section class="py-12 bg-slate-100/60 border-t border-slate-200/50">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-10">
+                    
+                    <!-- WEEKLY MEAL PLANNER -->
+                    <div id="meal-planner" class="lg:col-span-7 space-y-6 scroll-mt-20">
+                        <div class="flex items-center justify-between">
+                            <div>
+                                <h3 class="text-2xl font-black text-slate-900 flex items-center gap-2">
+                                    <i class="fa-solid fa-calendar-week text-primary-500"></i> 週一至週五晚餐規劃
+                                </h3>
+                                <p class="text-xs sm:text-sm text-slate-400 font-medium">預先安排好下班晚餐，生活規律無負擔</p>
+                            </div>
+                            <button onclick="autoFillPlanner()" class="text-xs font-bold text-primary-600 hover:text-primary-700 bg-primary-100/50 hover:bg-primary-100 px-3 py-1.5 rounded-lg transition flex items-center gap-1">
+                                <i class="fa-solid fa-wand-magic"></i> 隨機填滿
+                            </button>
+                        </div>
+
+                        <!-- 5 Days List -->
+                        <div class="space-y-3" id="planner-container">
+                            <!-- JS will render Mon to Fri planner bars -->
+                        </div>
+                    </div>
+
+                    <!-- SHOPPING LIST -->
+                    <div id="shopping-list-section" class="lg:col-span-5 space-y-6 scroll-mt-20">
+                        <div class="bg-white p-6 sm:p-8 rounded-3xl border border-slate-200/60 shadow-md flex flex-col h-full">
+                            <div class="flex items-center justify-between mb-4">
+                                <div>
+                                    <h3 class="text-xl font-black text-slate-900 flex items-center gap-2">
+                                        <i class="fa-solid fa-basket-shopping text-secondary-500"></i> 採買清單 <span class="text-xs font-medium text-slate-400">(超市快速通關)</span>
+                                    </h3>
+                                    <p class="text-xs text-slate-400 mt-0.5">下班路上買好，回家直接煮！</p>
+                                </div>
+                                <button onclick="clearShoppingList()" class="text-xs font-bold text-red-500 hover:text-red-600 transition">
+                                    清空
+                                </button>
+                            </div>
+
+                            <!-- Shopping List Items -->
+                            <div class="flex-grow overflow-y-auto max-h-[350px] pr-2 space-y-2.5 my-4" id="shopping-list-items">
+                                <!-- Dynamically Rendered -->
+                                <div class="text-center py-10 text-slate-400" id="shopping-empty-msg">
+                                    <i class="fa-solid fa-cart-shopping text-3xl mb-2 opacity-40"></i>
+                                    <p class="text-sm font-semibold">購物車空空如也</p>
+                                    <p class="text-xs opacity-75 mt-0.5">點擊食譜中的「+ 加入採買」試試！</p>
+                                </div>
+                            </div>
+
+                            <!-- Shopping Actions -->
+                            <div class="pt-4 border-t border-slate-100 flex gap-2">
+                                <button onclick="copyShoppingList()" class="w-full py-3 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-sm rounded-xl transition flex items-center justify-center gap-2">
+                                    <i class="fa-solid fa-copy"></i> 複製清單文字
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- FOOTER -->
+    <footer class="bg-slate-900 text-slate-400 py-12 border-t border-slate-800">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center space-y-4">
+            <div class="flex items-center justify-center space-x-2 text-white">
+                <i class="fa-solid fa-utensils text-primary-500 text-xl"></i>
+                <span class="font-black tracking-wider text-lg">下班後半小時</span>
+            </div>
+            <p class="text-xs max-w-md mx-auto leading-relaxed">
+                專為生活快節奏的上班族群設計。吃得好，不需要長時間罰站廚房；用科學、省時、乾淨的方式，享受每晚的療癒健康自煮生活。
+            </p>
+            <div class="flex justify-center space-x-4 text-slate-500 text-lg">
+                <a href="#" class="hover:text-primary-400 transition"><i class="fa-brands fa-facebook"></i></a>
+                <a href="#" class="hover:text-primary-400 transition"><i class="fa-brands fa-instagram"></i></a>
+                <a href="#" class="hover:text-primary-400 transition"><i class="fa-brands fa-youtube"></i></a>
+            </div>
+            <div class="text-[10px] text-slate-600 border-t border-slate-800/80 pt-6">
+                © 2026 下班後半小時食譜指南. All Rights Reserved. • Designed for Healthy Busy Professionals
+            </div>
+        </div>
+    </footer>
+
+    <!-- RECIPE DETAIL MODAL -->
+    <div id="recipe-modal" class="fixed inset-0 z-50 overflow-y-auto hidden" aria-labelledby="modal-title" role="dialog" aria-modal="true">
+        <div class="flex items-center justify-center min-h-screen pt-4 px-4 pb-20 text-center sm:block sm:p-0">
+            <!-- Background overlay -->
+            <div class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm transition-opacity" onclick="closeRecipeModal()"></div>
+
+            <!-- This element is to trick the browser into centering the modal contents. -->
+            <span class="hidden sm:inline-block sm:align-middle sm:h-screen" aria-hidden="true">&#8203;</span>
+
+            <!-- Modal Panel -->
+            <div class="inline-block align-bottom bg-white rounded-3xl text-left overflow-hidden shadow-2xl transform transition-all sm:my-8 sm:align-middle sm:max-w-3xl sm:w-full">
+                <!-- Close Button -->
+                <button onclick="closeRecipeModal()" class="absolute top-4 right-4 z-10 bg-slate-100 hover:bg-slate-200 text-slate-600 rounded-full p-2 focus:outline-none transition">
+                    <i class="fa-solid fa-xmark text-lg"></i>
+                </button>
+
+                <!-- Dynamic Modal Content will inject here -->
+                <div id="modal-content-container">
+                    <!-- Standard Loading Skeleton -->
+                    <div class="p-8 text-center">
+                        <i class="fa-solid fa-spinner animate-spin text-primary-500 text-4xl"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- JAVASCRIPT LOGIC -->
+    <script>
+        
+        // RECIPE DATABASE
+        const recipes = [
+            {
+                id: 1,
+                title: "15分鐘蒜香鮮蝦櫛瓜麵",
+                description: "超人氣輕食低碳水料理！用櫛瓜刨絲代替傳統麵條，佐以鮮甜白蝦與蒜香，既滿足口感又完全無負擔。",
+                prepTime: 15,
+                calories: 320,
+                protein: "24g",
+                carb: "8g",
+                fat: "14g",
+                dietType: "low-carb",
+                cookingMethod: "pan-fry",
+                image: "https://images.unsplash.com/photo-1626082927389-6cd097cdc6ec?auto=format&fit=crop&w=600&q=80",
+                ingredients: [
+                    { name: "白蝦 (已剝殼)", baseQty: 8, unit: "隻", isProtein: true },
+                    { name: "綠櫛瓜", baseQty: 1, unit: "條", isVeg: true },
+                    { name: "大蒜 (切片)", baseQty: 4, unit: "瓣", isVeg: false },
+                    { name: "橄欖油", baseQty: 1.5, unit: "大匙", isVeg: false },
+                    { name: "小番茄", baseQty: 6, unit: "顆", isVeg: true },
+                    { name: "鹽巴、黑胡椒", baseQty: 1, unit: "適量", isVeg: false }
+                ],
+                instructions: [
+                    { step: "將綠櫛瓜洗淨，使用蔬果刨絲器刨成細長麵條狀備用。小番茄對切，大蒜切薄片。", timer: 4 },
+                    { step: "熱鍋倒入橄欖油，加入蒜片中小火煸炒至金黃飄香。", timer: 2 },
+                    { step: "轉大火放入白蝦、小番茄翻炒，直至白蝦兩面微變紅。", timer: 3 },
+                    { step: "下櫛瓜麵大火快速翻炒，加入適量鹽和黑胡椒調味。櫛瓜稍微變軟即可起鍋 (約炒1-2分鐘，保留爽脆口感)。", timer: 2 }
+                ]
+            },
+            {
+                id: 2,
+                title: "一鍋到底番茄羅勒雞胸肉",
+                description: "省去繁雜洗碗時間，所有美味在一口鍋中融匯。酸甜蕃茄湯汁裹滿軟嫩雞胸肉，佐以羅勒香氣，療癒極了。",
+                prepTime: 20,
+                calories: 380,
+                protein: "35g",
+                carb: "12g",
+                fat: "10g",
+                dietType: "high-protein",
+                cookingMethod: "one-pot",
+                image: "https://images.unsplash.com/photo-1604908176997-125f25cc6f3d?auto=format&fit=crop&w=600&q=80",
+                ingredients: [
+                    { name: "雞胸肉 (切片)", baseQty: 200, unit: "g", isProtein: true },
+                    { name: "牛番茄 (切塊)", baseQty: 1.5, unit: "顆", isVeg: true },
+                    { name: "鮮香菇 (切片)", baseQty: 3, unit: "朵", isVeg: true },
+                    { name: "洋蔥 (切絲)", baseQty: 0.25, unit: "顆", isVeg: true },
+                    { name: "蒜碎", baseQty: 1, unit: "大匙", isVeg: false },
+                    { name: "九層塔/羅勒", baseQty: 1, unit: "把", isVeg: true },
+                    { name: "醬油、義式香料", baseQty: 1, unit: "適量", isVeg: false }
+                ],
+                instructions: [
+                    { step: "雞胸肉用少許鹽、米酒、義式香料醃製5分鐘。", timer: 5 },
+                    { step: "平底鍋下少許油，將醃好的雞胸肉煎至兩面金黃，約7面熟後先盛出備用。", timer: 4 },
+                    { step: "原鍋不洗，下洋蔥絲、蒜碎爆香，隨後加入番茄、香菇與2大匙水，中火煮至番茄糊軟出汁。", timer: 5 },
+                    { step: "將雞胸肉倒回鍋中吸收番茄湯汁，小火煨煮。起鍋前撒入九層塔翻炒均勻即完成。", timer: 3 }
+                ]
+            },
+            {
+                id: 3,
+                title: "氣炸味噌豆腐鮭魚排",
+                description: "下班免看火神菜！富含 Omega-3 的肥美鮭魚加上吸滿日式味噌醬汁的豆腐，外酥內嫩，用烤箱或氣炸鍋輕鬆出菜。",
+                prepTime: 20,
+                calories: 450,
+                protein: "28g",
+                carb: "9g",
+                fat: "22g",
+                dietType: "high-protein",
+                cookingMethod: "air-fryer",
+                image: "https://images.unsplash.com/photo-1467003909585-2f8a72700288?auto=format&fit=crop&w=600&q=80",
+                ingredients: [
+                    { name: "新鮮鮭魚排", baseQty: 150, unit: "g", isProtein: true },
+                    { name: "板豆腐 (切厚片)", baseQty: 100, unit: "g", isProtein: true },
+                    { name: "花椰菜 (切小朵)", baseQty: 6, unit: "朵", isVeg: true },
+                    { name: "日式味噌", baseQty: 1, unit: "大匙", isVeg: false },
+                    { name: "味醂", baseQty: 1, unit: "大匙", isVeg: false },
+                    { name: "醬油、水", baseQty: 1, unit: "大匙", isVeg: false }
+                ],
+                instructions: [
+                    { step: "將味噌、味醂、醬油、少許水在小碗中攪拌均勻調成日式味噌烤醬。", timer: 2 },
+                    { step: "鮭魚排擦乾水分，將豆腐切成1.5cm厚片。兩者均勻刷上味噌醬汁，醃製5分鐘。", timer: 5 },
+                    { step: "將鮭魚排、板豆腐、花椰菜一同放入氣炸鍋中 (可鋪烘焙紙方便清理)。", timer: 2 },
+                    { step: "以180度氣炸12分鐘，中途將花椰菜翻面，待表面呈現金黃微焦色澤即可出爐。", timer: 12 }
+                ]
+            },
+            {
+                id: 4,
+                title: "10分鐘日式牛肉壽喜蓋飯",
+                description: "極速滿足你的日式和風胃！雪花牛肉片與甜洋蔥，在鹹甜黃金比例的壽喜燒醬汁中快速滾煮，蓋在熱騰騰的糙米飯上超滿足。",
+                prepTime: 15,
+                calories: 490,
+                protein: "26g",
+                carb: "45g",
+                fat: "16g",
+                dietType: "all",
+                cookingMethod: "one-pot",
+                image: "https://images.unsplash.com/photo-1569058242253-92a9c755a0ec?auto=format&fit=crop&w=600&q=80",
+                ingredients: [
+                    { name: "牛五花/梅花牛肉片", baseQty: 120, unit: "g", isProtein: true },
+                    { name: "洋蔥 (切絲)", baseQty: 0.5, unit: "顆", isVeg: true },
+                    { name: "雞蛋", baseQty: 1, unit: "顆", isProtein: true },
+                    { name: "蒟蒻絲/青蔥段", baseQty: 1, unit: "適量", isVeg: true },
+                    { name: "醬油、味醂、米酒", baseQty: 2, unit: "大匙", isVeg: false },
+                    { name: "熟糙米飯/白飯", baseQty: 1, unit: "碗", isCarb: true }
+                ],
+                instructions: [
+                    { step: "將醬油2匙、味醂2匙、米酒1匙、水3匙在小碗中調和成黃金壽喜汁。", timer: 1 },
+                    { step: "平底小鍋不加油，直接放入洋蔥絲，倒入調好的醬汁，中火煮至洋蔥變軟呈半透明。", timer: 4 },
+                    { step: "放入牛肉片與蒟蒻絲，用筷子撥開，煮至肉片八分熟變色。", timer: 2 },
+                    { step: "淋上打散的雞蛋液，蓋上鍋蓋燜15秒呈半熟蛋花狀，最後起鍋蓋在熱飯上，撒上蔥花享用。", timer: 1 }
+                ]
+            },
+            {
+                id: 5,
+                title: "彩虹繽紛藜麥溫沙拉",
+                description: "清腸胃、大排毒的首選！多種色彩繽紛的鮮甜時蔬，搭配高膳食纖維的藜麥與香煎雞肉，溫熱吃更舒服溫暖。",
+                prepTime: 15,
+                calories: 290,
+                protein: "20g",
+                carb: "22g",
+                fat: "8g",
+                dietType: "vegetarian",
+                cookingMethod: "pan-fry",
+                image: "https://images.unsplash.com/photo-1512621776951-a57141f2eefd?auto=format&fit=crop&w=600&q=80",
+                ingredients: [
+                    { name: "即食藜麥", baseQty: 100, unit: "g", isCarb: true },
+                    { name: "板豆腐 (或雞胸肉)", baseQty: 100, unit: "g", isProtein: true },
+                    { name: "小黃瓜 (切丁)", baseQty: 0.5, unit: "條", isVeg: true },
+                    { name: "黃甜椒 (切丁)", baseQty: 0.5, unit: "顆", isVeg: true },
+                    { name: "玉米筍", baseQty: 4, unit: "支", isVeg: true },
+                    { name: "橄欖油、油醋醬", baseQty: 1, unit: "大匙", isVeg: false }
+                ],
+                instructions: [
+                    { step: "將玉米筍燙熟切丁、板豆腐切丁。甜椒、小黃瓜切成同等大小的骰子丁。", timer: 4 },
+                    { step: "熱鍋加橄欖油，將板豆腐丁煎至各面微金黃酥脆後起鍋。", timer: 4 },
+                    { step: "在一大碗中加入熱好好的即食藜麥，放入煎豆腐及所有蔬菜丁。", timer: 1 },
+                    { step: "淋上日式油醋醬，隨個人喜好撒上黑胡椒，輕輕拌勻即可溫暖開動。", timer: 2 }
+                ]
+            },
+            {
+                id: 6,
+                title: "蔥鹽嫩肩板腱牛排佐烤蔬菜",
+                description: "下班也想來點輕奢華儀式感？大火香煎五分熟板腱牛排，搭配自製微辛開胃的日式蔥鹽醬，以及同鍋嫩烤時蔬，簡直是天堂級美味。",
+                prepTime: 25,
+                calories: 420,
+                protein: "32g",
+                carb: "10g",
+                fat: "18g",
+                dietType: "high-protein",
+                cookingMethod: "pan-fry",
+                image: "https://images.unsplash.com/photo-1544025162-d76694265947?auto=format&fit=crop&w=600&q=80",
+                ingredients: [
+                    { name: "板腱牛排", baseQty: 180, unit: "g", isProtein: true },
+                    { name: "杏鮑菇 (切滾刀塊)", baseQty: 1, unit: "支", isVeg: true },
+                    { name: "蘆筍/四季豆", baseQty: 5, unit: "支", isVeg: true },
+                    { name: "青蔥 (切極細)", baseQty: 2, unit: "支", isVeg: false },
+                    { name: "香油", baseQty: 1.5, unit: "茶匙", isVeg: false },
+                    { name: "胡椒、鹽巴", baseQty: 1, unit: "適量", isVeg: false }
+                ],
+                instructions: [
+                    { step: "牛排提早從冰箱取出回溫，雙面抹上少許鹽和黑胡椒。蔥切成極細蔥花，加入香油、鹽、黑胡椒拌勻做成日式蔥鹽醬。", timer: 10 },
+                    { step: "大火熱平底鍋至微微冒白煙，下一小匙油，放入牛排。每面大火煎1-1.5分鐘以鎖住肉汁，隨後取出蓋鋁箔紙靜置靜置5分鐘。", timer: 5 },
+                    { step: "利用原鍋剩餘的牛肉油脂，放入杏鮑菇及蘆筍，灑少許鹽，中火炒至熟透金黃。", timer: 4 },
+                    { step: "將靜置好的牛排斜切片，擺盤並鋪上滿滿蔥鹽醬，配上烤時蔬，享用奢華一餐。", timer: 2 }
+                ]
+            }
+        ];
+
+        // Unique Ingredients extracted from database for Fridge Matcher
+        const proteinIngredients = ["白蝦", "雞胸肉", "鮭魚排", "板豆腐", "牛肉片", "雞蛋", "板腱牛排"];
+        const vegIngredients = ["綠櫛瓜", "大蒜", "小番茄", "牛番茄", "鮮香菇", "洋蔥", "九層塔", "花椰菜", "小黃瓜", "黃甜椒", "玉米筍", "杏鮑菇", "蘆筍"];
+        const carbIngredients = ["即食藜麥", "糙米飯"];
+
+        // State variables
+        let selectedIngredients = [];
+        let activeDietFilter = 'all';
+        let shoppingList = JSON.parse(localStorage.getItem('afterwork_shopping_list')) || [];
+        let planner = JSON.parse(localStorage.getItem('afterwork_planner')) || {
+            "週一 (Mon)": null,
+            "週二 (Tue)": null,
+            "週三 (Wed)": null,
+            "週四 (Thu)": null,
+            "週五 (Fri)": null
+        };
+        let activeTimerInterval = null;
+        
+        // AI State Variables
+        let latestGeneratedAIRecipe = null;
+        let aiChatHistory = [
+            { role: "user", parts: [{ text: "哈囉，你是一位專業的健康主廚與領牌營養師，今晚請協助我解答上班族下班後的飲食、營養、快速烹調等疑惑。" }] },
+            { role: "model", parts: [{ text: "沒問題！我是您的個人健康助廚與營養師。不論是下班後極速自煮備料、瘦身熱量計算、168斷食搭配，或是食材替代方案，我都隨時為您解答。請告訴我您今晚有什麼問題！" }] }
+        ];
+
+        window.onload = function() {
+            // Render ingredient tags
+            renderIngredientTags();
+            // Render recipes in main list
+            renderRecipes(recipes);
+            // Render Planner
+            renderPlanner();
+            // Update Shopping List UI
+            updateShoppingListUI();
+            
+            // Add scroll effect to Header
+            window.addEventListener('scroll', function() {
+                const header = document.querySelector('header');
+                if (window.scrollY > 20) {
+                    header.classList.add('shadow-md', 'bg-white/95');
+                } else {
+                    header.classList.remove('shadow-md', 'bg-white/95');
+                }
+            });
+
+            // Mobile menu toggle
+            document.getElementById('mobile-menu-btn').addEventListener('click', toggleMobileMenu);
+        }
+
+        // Custom Toast Notification Maker
+        function showToast(message, type = 'success') {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            toast.className = `transform translate-y-5 opacity-0 transition duration-300 ease-out py-3 px-5 rounded-xl shadow-xl flex items-center gap-2 text-sm font-semibold text-white pointer-events-auto ${
+                type === 'success' ? 'bg-primary-600' : type === 'info' ? 'bg-secondary-500' : 'bg-red-500'
+            }`;
+            
+            const icon = type === 'success' ? 'circle-check' : type === 'info' ? 'circle-info' : 'triangle-exclamation';
+            toast.innerHTML = `<i class="fa-solid fa-${icon}"></i> <span>${message}</span>`;
+            
+            container.appendChild(toast);
+            
+            // Trigger animation
+            setTimeout(() => {
+                toast.classList.remove('translate-y-5', 'opacity-0');
+            }, 10);
+            
+            // Auto Remove
+            setTimeout(() => {
+                toast.classList.add('translate-y-[-10px]', 'opacity-0');
+                setTimeout(() => {
+                    toast.remove();
+                }, 300);
+            }, 3000);
+        }
+
+        // Mobile Menu Drawer Toggle
+        function toggleMobileMenu() {
+            const menu = document.getElementById('mobile-menu');
+            menu.classList.toggle('hidden');
+        }
+
+        // Render tags inside Fridge Matcher
+        function renderIngredientTags() {
+            const proteinContainer = document.getElementById('protein-tags');
+            const vegContainer = document.getElementById('veg-tags');
+            const carbContainer = document.getElementById('carb-tags');
+
+            proteinContainer.innerHTML = proteinIngredients.map(ing => generateTagHtml(ing, 'protein')).join('');
+            vegContainer.innerHTML = vegIngredients.map(ing => generateTagHtml(ing, 'veg')).join('');
+            carbContainer.innerHTML = carbIngredients.map(ing => generateTagHtml(ing, 'carb')).join('');
+        }
+
+        function generateTagHtml(name, type) {
+            let colorClass = "";
+            if(type === 'protein') colorClass = "hover:bg-amber-100 border-amber-200 text-slate-700 active-tag-protein";
+            else if(type === 'veg') colorClass = "hover:bg-green-100 border-green-200 text-slate-700 active-tag-veg";
+            else colorClass = "hover:bg-yellow-100 border-yellow-200 text-slate-700 active-tag-carb";
+
+            return `
+                <button onclick="toggleIngredientTag(this, '${name}')" class="ingredient-tag px-3.5 py-1.5 border ${colorClass} bg-white rounded-xl text-xs font-semibold cursor-pointer transition flex items-center gap-1.5">
+                    <span class="checkbox-dot w-2 h-2 rounded-full border border-slate-300"></span> ${name}
+                </button>
+            `;
+        }
+
+        function toggleIngredientTag(element, name) {
+            const dot = element.querySelector('.checkbox-dot');
+            if (selectedIngredients.includes(name)) {
+                // Deselect
+                selectedIngredients = selectedIngredients.filter(item => item !== name);
+                element.classList.remove('bg-primary-500', 'text-white', 'border-primary-500', 'shadow-inner');
+                element.classList.add('bg-white');
+                dot.classList.remove('bg-white');
+                dot.classList.add('border-slate-300');
+            } else {
+                // Select
+                selectedIngredients.push(name);
+                element.classList.remove('bg-white');
+                element.classList.add('bg-primary-500', 'text-white', 'border-primary-500', 'shadow-inner');
+                dot.classList.add('bg-white');
+                dot.classList.remove('border-slate-300');
+            }
+            document.getElementById('selected-ingredients-count').innerText = selectedIngredients.length;
+        }
+
+        function clearSelectedIngredients() {
+            selectedIngredients = [];
+            document.querySelectorAll('.ingredient-tag').forEach(element => {
+                element.classList.remove('bg-primary-500', 'text-white', 'border-primary-500', 'shadow-inner');
+                element.classList.add('bg-white');
+                const dot = element.querySelector('.checkbox-dot');
+                dot.classList.remove('bg-white');
+                dot.classList.add('border-slate-300');
+            });
+            document.getElementById('selected-ingredients-count').innerText = 0;
+            renderRecipes(recipes); // Reset main search view to all
+            showToast("已清空選擇食材！", "info");
+        }
+
+        // Fridge Matcher Engine
+        function matchRecipesByIngredients() {
+            if (selectedIngredients.length === 0) {
+                showToast("請先選擇至少一個冰箱食材哦！", "info");
+                return;
+            }
+
+            // Rank recipes based on how many matching ingredients they have
+            const scoredRecipes = recipes.map(recipe => {
+                let matchCount = 0;
+                recipe.ingredients.forEach(ri => {
+                    // Match sub-strings e.g., "雞胸肉" match "雞胸肉 (切片)"
+                    const found = selectedIngredients.some(si => ri.name.includes(si));
+                    if (found) matchCount++;
+                });
+                return { ...recipe, score: matchCount };
+            });
+
+            // Filter out those with 0 match score
+            const matched = scoredRecipes.filter(r => r.score > 0).sort((a, b) => b.score - a.score);
+
+            if (matched.length === 0) {
+                showToast("可惜！沒有正好能完全配對的食譜，為您展示全食譜！", "info");
+                renderRecipes(recipes);
+            } else {
+                renderRecipes(matched);
+                showToast(`為您推薦 ${matched.length} 道適合的冰箱食材食譜！`, "success");
+                
+                // Smooth scroll to recipe explorer
+                document.getElementById('recipe-explorer').scrollIntoView({ behavior: 'smooth' });
+            }
+        }
+
+        // Filters Management
+        function setFilterDiet(dietType) {
+            activeDietFilter = dietType;
+            // Update UI class
+            document.querySelectorAll('.diet-tab-btn').forEach(btn => {
+                btn.className = "diet-tab-btn px-4 py-1.5 rounded-full text-xs sm:text-sm font-semibold border border-slate-200 hover:border-primary-300 text-slate-600 transition duration-200";
+            });
+            event.target.className = "diet-tab-btn px-4 py-1.5 rounded-full text-xs sm:text-sm font-semibold border border-primary-500 bg-primary-500 text-white transition duration-200";
+            
+            filterRecipes();
+        }
+
+        function filterRecipes() {
+            const query = document.getElementById('recipe-search-input').value.toLowerCase().trim();
+            const timeLimit = document.getElementById('filter-time').value;
+            const methodFilter = document.getElementById('filter-method').value;
+
+            const filtered = recipes.filter(recipe => {
+                // Diet filter
+                if (activeDietFilter !== 'all' && recipe.dietType !== activeDietFilter) {
+                    return false;
+                }
+                // Time filter
+                if (timeLimit !== 'all' && recipe.prepTime > parseInt(timeLimit)) {
+                    return false;
+                }
+                // Cooking Method filter
+                if (methodFilter !== 'all' && recipe.cookingMethod !== methodFilter) {
+                    return false;
+                }
+                // Text search query
+                if (query) {
+                    const titleMatch = recipe.title.toLowerCase().includes(query);
+                    const descMatch = recipe.description.toLowerCase().includes(query);
+                    const ingredientMatch = recipe.ingredients.some(i => i.name.toLowerCase().includes(query));
+                    return titleMatch || descMatch || ingredientMatch;
+                }
+                return true;
+            });
+
+            renderRecipes(filtered);
+        }
+
+        function resetFilters() {
+            document.getElementById('recipe-search-input').value = "";
+            document.getElementById('filter-time').value = "all";
+            document.getElementById('filter-method').value = "all";
+            
+            // Reset diet buttons
+            document.querySelectorAll('.diet-tab-btn').forEach(btn => {
+                btn.className = "diet-tab-btn px-4 py-1.5 rounded-full text-xs sm:text-sm font-semibold border border-slate-200 hover:border-primary-300 text-slate-600 transition duration-200";
+            });
+            const allBtn = document.querySelectorAll('.diet-tab-btn')[0];
+            allBtn.className = "diet-tab-btn px-4 py-1.5 rounded-full text-xs sm:text-sm font-semibold border border-primary-500 bg-primary-500 text-white transition duration-200";
+            activeDietFilter = 'all';
+
+            renderRecipes(recipes);
+            showToast("已重設所有篩選條件", "success");
+        }
+
+        // Render recipes into grid
+        function renderRecipes(recipeList) {
+            const grid = document.getElementById('recipe-grid');
+            const emptyState = document.getElementById('recipe-empty-state');
+            document.getElementById('filtered-count').innerText = recipeList.length;
+
+            if (recipeList.length === 0) {
+                grid.innerHTML = "";
+                emptyState.classList.remove('hidden');
+                return;
+            }
+
+            emptyState.classList.add('hidden');
+
+            grid.innerHTML = recipeList.map(recipe => {
+                // Cooking method badge
+                let methodText = "";
+                if(recipe.cookingMethod === 'one-pot') methodText = "一鍋到底 🍲";
+                else if(recipe.cookingMethod === 'air-fryer') methodText = "無油煙氣炸 💨";
+                else methodText = "快速煎炒 🍳";
+
+                // Diet type badge
+                let dietBadgeHtml = "";
+                if (recipe.dietType === 'low-carb') {
+                    dietBadgeHtml = `<span class="bg-blue-50 text-blue-600 text-[10px] font-bold px-2 py-0.5 rounded-md">低碳水</span>`;
+                } else if (recipe.dietType === 'high-protein') {
+                    dietBadgeHtml = `<span class="bg-orange-50 text-orange-600 text-[10px] font-bold px-2 py-0.5 rounded-md">高蛋白</span>`;
+                } else if (recipe.dietType === 'vegetarian') {
+                    dietBadgeHtml = `<span class="bg-green-50 text-green-600 text-[10px] font-bold px-2 py-0.5 rounded-md">蔬食輕盈</span>`;
+                }
+
+                // Match percentage/score badge if available
+                const isMatchedView = recipe.score !== undefined;
+                const matchBadge = isMatchedView ? `
+                    <div class="absolute top-4 left-4 bg-primary-600 text-white text-xs font-bold py-1 px-2.5 rounded-lg shadow-md">
+                        已配對 ${recipe.score} 項食材!
+                    </div>
+                ` : '';
+
+                return `
+                    <div class="group bg-white rounded-3xl border border-slate-100 hover:border-primary-100 shadow-sm hover:shadow-xl transition-all duration-300 overflow-hidden flex flex-col relative h-full">
+                        ${matchBadge}
+                        <!-- Image Container -->
+                        <div class="relative h-48 overflow-hidden bg-slate-100">
+                            <img src="${recipe.image}" alt="${recipe.title}" class="w-full h-full object-cover group-hover:scale-105 transition duration-500" onerror="this.onerror=null;this.src='https://placehold.co/600x400/10b981/ffffff?text=${recipe.title}';">
+                            <div class="absolute top-4 right-4 bg-white/90 backdrop-blur-md py-1 px-2.5 rounded-full text-xs font-bold text-slate-800 shadow-sm flex items-center gap-1">
+                                <i class="fa-regular fa-clock text-primary-500"></i> ${recipe.prepTime} 分鐘
+                            </div>
+                        </div>
+
+                        <!-- Info Content -->
+                        <div class="p-6 flex-grow flex flex-col justify-between">
+                            <div class="space-y-2">
+                                <div class="flex items-center gap-2">
+                                    <span class="bg-primary-50 text-primary-600 text-xs font-bold px-2.5 py-1 rounded-full">${methodText}</span>
+                                    ${dietBadgeHtml}
+                                </div>
+                                <h3 class="text-lg font-black text-slate-900 group-hover:text-primary-600 transition">${recipe.title}</h3>
+                                <p class="text-xs text-slate-400 line-clamp-2">${recipe.description}</p>
+                            </div>
+
+                            <!-- Nutrition highlights -->
+                            <div class="grid grid-cols-3 gap-2 bg-slate-50/70 p-2.5 rounded-2xl my-4 text-center border border-slate-100">
+                                <div>
+                                    <p class="text-[10px] text-slate-400 font-bold">熱量</p>
+                                    <p class="text-xs font-bold text-slate-700">${recipe.calories} kcal</p>
+                                </div>
+                                <div>
+                                    <p class="text-[10px] text-slate-400 font-bold">蛋白質</p>
+                                    <p class="text-xs font-bold text-slate-700">${recipe.protein}</p>
+                                </div>
+                                <div>
+                                    <p class="text-[10px] text-slate-400 font-bold">淨碳水</p>
+                                    <p class="text-xs font-bold text-slate-700">${recipe.carb}</p>
+                                </div>
+                            </div>
+
+                            <!-- Actions -->
+                            <div class="flex items-center justify-between gap-2 mt-2">
+                                <button onclick="addToPlannerDropdown(${recipe.id})" class="text-slate-500 hover:text-primary-600 border border-slate-200 hover:border-primary-100 p-2.5 rounded-xl hover:bg-primary-50 transition" title="排入每週餐單">
+                                    <i class="fa-solid fa-calendar-plus"></i>
+                                </button>
+                                <button onclick="openRecipeDetail(${recipe.id})" class="flex-grow bg-slate-900 hover:bg-primary-600 text-white font-bold py-2.5 px-4 rounded-xl text-xs sm:text-sm text-center shadow-md transition duration-200 flex items-center justify-center gap-1">
+                                    查看食譜步驟 <i class="fa-solid fa-arrow-right text-[10px]"></i>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        // Get Random / Recommendation of the evening
+        function getRandomRecipe() {
+            const randomIndex = Math.floor(Math.random() * recipes.length);
+            const r = recipes[randomIndex];
+            showToast(`叮！今晚推薦您吃：${r.title}！🍲`, "info");
+            openRecipeDetail(r.id);
+        }
+
+        // ==========================================
+        //         GEMINI & IMAGEN API INTEGRATION
+        // ==========================================
+
+        // Exponential backoff fetch helper to prevent throttling (HTTP 429)
+        async function fetchWithRetry(url, options, maxRetries = 3) {
+            let delay = 1000;
+            for (let i = 0; i < maxRetries; i++) {
+                try {
+                    const response = await fetch(url, options);
+                    if (response.ok) return response;
+                    if (response.status === 429) {
+                        await new Promise(resolve => setTimeout(resolve, delay));
+                        delay *= 2;
+                        continue;
+                    }
+                    throw new Error(`HTTP Error: ${response.status}`);
+                } catch (error) {
+                    if (i === maxRetries - 1) throw error;
+                    await new Promise(resolve => setTimeout(resolve, delay));
+                    delay *= 2;
+                }
+            }
+        }
+
+        // Sync selected elements from Fridge Matcher checkboxes
+        function syncFromFridgeMatcher() {
+            if (selectedIngredients.length === 0) {
+                showToast("您尚未在上方「冰箱配對器」勾選任何食材喔！", "info");
+                return;
+            }
+            document.getElementById('ai-ingredients-input').value = selectedIngredients.join('、');
+            showToast("已成功同步上方勾選食材！", "success");
+        }
+
+        // Call Gemini Model to generate structured Recipe
+        async function generateAIRecipe() {
+            const ingredients = document.getElementById('ai-ingredients-input').value.trim();
+            const dietPref = document.getElementById('ai-diet-pref').value;
+            const appliancePref = document.getElementById('ai-appliance-pref').value;
+
+            if (!ingredients) {
+                showToast("請輸入您手邊有的食材，好讓 AI 為您開菜單喔！", "info");
+                return;
+            }
+
+            // UI Transitions
+            document.getElementById('ai-recipe-placeholder').classList.add('hidden');
+            document.getElementById('ai-recipe-content').classList.add('hidden');
+            document.getElementById('ai-recipe-loading').classList.remove('hidden');
+
+            const apiKey = ""; // Left empty for automatic deployment injection
+            const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${apiKey}`;
+
+            const systemPrompt = "你是一位結合了頂尖日式精緻和風料理、台灣在地便當與西式減脂料理的米其林三星主廚，同時也是擁有國家特考證照的臨床營養師。你擅長為下班後身心疲憊、時間緊迫的上班族，量身規劃營養均衡、低卡無負擔、且僅需單一鍋具（洗碗極省事）的極速美味晚餐。";
+            const userPrompt = `
+                請為我量身打造一道上班族下班後快速烹調的健康食譜。
+                - 手邊現有食材：${ingredients}
+                - 飲食與熱量訴求：${dietPref}
+                - 指定廚具限制：${appliancePref}
+                
+                請回傳一個完全符合以下 JSON 格式的數據，不要有任何 Markdown 包裝標籤或額外說明（直接輸出 JSON 物件）：
+                - title: 食譜名稱，必須包含烹調法或特色，如：15分鐘蒜香九層塔蛤蜊蒟蒻麵
+                - description: 2句介紹，說明為什麼適合下班自煮與口感
+                - prepTime: 總準備與烹煮時間（分鐘數整數，不超過30）
+                - calories: 熱量估算（整數卡路里，應在 250 至 550 卡之間）
+                - protein: 蛋白質克數（如 "32g"）
+                - carb: 淨碳水克數（如 "12g"）
+                - fat: 脂肪克數（如 "15g"）
+                - dietType: 飲食種類。請嚴格在這四個字串選一：'low-carb', 'high-protein', 'vegetarian', 'all'
+                - cookingMethod: 烹調方式。請嚴格在這三個字串選一：'one-pot', 'air-fryer', 'pan-fry'
+                - ingredients: 食材陣列。每個項目包含 name (名稱)、baseQty (單人份數值)、unit (單位，如 g, 隻, 瓣, 大匙)
+                - instructions: 料理步驟陣列。每個步驟包含 step (中文步驟描述，手法極簡乾淨) 與 timer (選填，若該步驟適合計時，請填入倒數分鐘數整數，若不適合則不填)
+            `;
+
+            const payload = {
+                contents: [{ parts: [{ text: userPrompt }] }],
+                systemInstruction: { parts: [{ text: systemPrompt }] },
+                generationConfig: {
+                    responseMimeType: "application/json",
+                    responseSchema: {
+                        type: "OBJECT",
+                        properties: {
+                            title: { type: "STRING" },
+                            description: { type: "STRING" },
+                            prepTime: { type: "INTEGER" },
+                            calories: { type: "INTEGER" },
+                            protein: { type: "STRING" },
+                            carb: { type: "STRING" },
+                            fat: { type: "STRING" },
+                            dietType: { type: "STRING" },
+                            cookingMethod: { type: "STRING" },
+                            ingredients: {
+                                type: "ARRAY",
+                                items: {
+                                    type: "OBJECT",
+                                    properties: {
+                                        name: { type: "STRING" },
+                                        baseQty: { type: "NUMBER" },
+                                        unit: { type: "STRING" }
+                                    },
+                                    required: ["name", "baseQty", "unit"]
+                                }
+                            },
+                            instructions: {
+                                type: "ARRAY",
+                                items: {
+                                    type: "OBJECT",
+                                    properties: {
+                                        step: { type: "STRING" },
+                                        timer: { type: "INTEGER" }
+                                    },
+                                    required: ["step"]
+                                }
+                            }
+                        },
+                        required: ["title", "description", "prepTime", "calories", "protein", "carb", "fat", "dietType", "cookingMethod", "ingredients", "instructions"]
+                    }
+                }
+            };
+
+            try {
+                const response = await fetchWithRetry(apiUrl, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                });
+                
+                const result = await response.json();
+                const jsonText = result.candidates?.[0]?.content?.parts?.[0]?.text;
+                
+                if (!jsonText) {
+                    throw new Error("AI 回傳格式不正確");
+                }
+
+                const aiRecipe = JSON.parse(jsonText);
+                latestGeneratedAIRecipe = aiRecipe;
+                
+                // Render content
+                renderGeneratedAIRecipe(aiRecipe);
+                showToast("✨ AI 主廚已為您量身打造完美減脂餐！", "success");
+            } catch (error) {
+                console.error("Gemini API Error:", error);
+                document.getElementById('ai-recipe-loading').classList.add('hidden');
+                document.getElementById('ai-recipe-placeholder').classList.remove('hidden');
+                showToast("連線超時或生成失敗，請稍候再試一次！", "error");
+            }
+        }
+
+        // Render AI Recipe on Right Panel
+        function renderGeneratedAIRecipe(recipe) {
+            const loading = document.getElementById('ai-recipe-loading');
+            const content = document.getElementById('ai-recipe-content');
+            loading.classList.add('hidden');
+            content.classList.remove('hidden');
+
+            let methodText = "";
+            if(recipe.cookingMethod === 'one-pot') methodText = "一鍋到底 🍲";
+            else if(recipe.cookingMethod === 'air-fryer') methodText = "免看火氣炸 💨";
+            else methodText = "快速煎炒 🍳";
+
+            let dietBadgeHtml = "";
+            if (recipe.dietType === 'low-carb') dietBadgeHtml = `<span class="bg-blue-50 text-blue-600 text-xs font-bold px-2 py-0.5 rounded-md">低碳水</span>`;
+            else if (recipe.dietType === 'high-protein') dietBadgeHtml = `<span class="bg-orange-50 text-orange-600 text-xs font-bold px-2 py-0.5 rounded-md">高蛋白</span>`;
+            else if (recipe.dietType === 'vegetarian') dietBadgeHtml = `<span class="bg-green-50 text-green-600 text-xs font-bold px-2 py-0.5 rounded-md">蔬食輕盈</span>`;
+            else dietBadgeHtml = `<span class="bg-slate-50 text-slate-600 text-xs font-bold px-2 py-0.5 rounded-md">完美均衡</span>`;
+
+            content.innerHTML = `
+                <div class="space-y-4">
+                    <!-- Image Card with dynamic placeholder -->
+                    <div class="relative h-48 rounded-2xl overflow-hidden bg-slate-900 border border-indigo-100" id="ai-recipe-image-box">
+                        <img src="https://images.unsplash.com/photo-1498837167922-ddd27525d352?auto=format&fit=crop&w=600&q=80" id="ai-recipe-generated-img" alt="${recipe.title}" class="w-full h-full object-cover opacity-80" onerror="this.onerror=null;this.src='https://placehold.co/600x300/6366f1/ffffff?text=${recipe.title}';">
+                        <div class="absolute inset-0 bg-gradient-to-t from-slate-900/90 via-slate-900/40 to-transparent"></div>
+                        <div class="absolute bottom-4 left-4 right-4 text-white">
+                            <div class="flex items-center gap-2 mb-1.5 flex-wrap">
+                                <span class="bg-indigo-600 text-white text-[10px] font-extrabold px-2 py-0.5 rounded-full uppercase tracking-wider">AI 專屬研發</span>
+                                <span class="bg-white/20 text-white text-[10px] font-bold px-2 py-0.5 rounded-md">${methodText}</span>
+                                ${dietBadgeHtml}
+                            </div>
+                            <h3 class="text-base sm:text-lg font-black tracking-wide leading-tight">${recipe.title}</h3>
+                        </div>
+                        <button onclick="generateRecipeVisual('${recipe.title}')" class="absolute top-4 right-4 bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-xs py-1.5 px-3 rounded-full shadow-md transition flex items-center gap-1">
+                            <i class="fa-solid fa-wand-magic-sparkles"></i> 🎨 AI 生成美味圖
+                        </button>
+                    </div>
+
+                    <p class="text-xs text-slate-500 font-medium italic">“ ${recipe.description} ”</p>
+
+                    <!-- Stats Row -->
+                    <div class="grid grid-cols-4 gap-2 text-center bg-slate-50 p-3 rounded-2xl border border-slate-100">
+                        <div>
+                            <span class="block text-[9px] text-slate-400 font-bold uppercase">時間</span>
+                            <span class="text-xs font-extrabold text-slate-700">${recipe.prepTime} 分</span>
+                        </div>
+                        <div>
+                            <span class="block text-[9px] text-slate-400 font-bold uppercase">熱量</span>
+                            <span class="text-xs font-extrabold text-slate-700">${recipe.calories} 卡</span>
+                        </div>
+                        <div>
+                            <span class="block text-[9px] text-slate-400 font-bold uppercase">蛋白質</span>
+                            <span class="text-xs font-extrabold text-indigo-600">${recipe.protein}</span>
+                        </div>
+                        <div>
+                            <span class="block text-[9px] text-slate-400 font-bold uppercase">淨碳</span>
+                            <span class="text-xs font-extrabold text-emerald-600">${recipe.carb}</span>
+                        </div>
+                    </div>
+
+                    <!-- Ingredients List Mini -->
+                    <div class="space-y-1.5">
+                        <span class="block text-xs font-black text-slate-400 uppercase tracking-wider">食材比例 (單人份)：</span>
+                        <div class="flex flex-wrap gap-1.5">
+                            ${recipe.ingredients.map(ing => `
+                                <span class="bg-slate-100 border border-slate-200/60 text-slate-600 text-xs font-medium py-1 px-2.5 rounded-lg">
+                                    ${ing.name} <span class="text-indigo-600 font-bold ml-0.5">${ing.baseQty}${ing.unit}</span>
+                                </span>
+                            `).join('')}
+                        </div>
+                    </div>
+
+                    <!-- Steps Preview -->
+                    <div class="space-y-1.5">
+                        <span class="block text-xs font-black text-slate-400 uppercase tracking-wider">步驟大綱：</span>
+                        <ol class="space-y-1 text-xs text-slate-600 font-medium list-decimal pl-4 leading-relaxed">
+                            ${recipe.instructions.map(inst => `
+                                <li>${inst.step} ${inst.timer ? `<span class="text-indigo-500 font-bold">(${inst.timer}分鐘)</span>` : ''}</li>
+                            `).join('')}
+                        </ol>
+                    </div>
+
+                    <!-- Actions -->
+                    <div class="pt-2 border-t border-slate-100 flex gap-3">
+                        <button onclick="importAIToRecipes()" class="flex-grow py-3 bg-indigo-600 hover:bg-indigo-700 text-white font-bold rounded-xl shadow-md transition flex items-center justify-center gap-1.5">
+                            <i class="fa-solid fa-file-import"></i> 匯入本站食譜（啟用份量調整/烹飪計時）
+                        </button>
+                    </div>
+                </div>
+            `;
+        }
+
+        // Call Imagen API to generate photographic visual representing the recipe
+        async function generateRecipeVisual(recipeTitle) {
+            const visualImg = document.getElementById('ai-recipe-generated-img');
+            const imgBox = document.getElementById('ai-recipe-image-box');
+            
+            // Show custom visual loading overlay
+            const loaderOverlay = document.createElement('div');
+            loaderOverlay.id = 'imagen-loading-overlay';
+            loaderOverlay.className = "absolute inset-0 bg-slate-950/70 backdrop-blur-sm flex flex-col items-center justify-center text-white z-20 space-y-2";
+            loaderOverlay.innerHTML = `
+                <i class="fa-solid fa-spinner animate-spin text-indigo-400 text-3xl"></i>
+                <p class="text-xs font-bold tracking-wider animate-pulse">Imagen 4.0 繪製料理中...</p>
+            `;
+            imgBox.appendChild(loaderOverlay);
+
+            const apiKey = ""; // Deploy-time automatic key binding
+            const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/imagen-4.0-generate-001:predict?key=${apiKey}`;
+            const promptStr = `Appetizing professional food photography of ${recipeTitle}, organic ingredients, high quality ceramic white bowl, studio lighting, highly detailed, close-up delicious shot.`;
+
+            const payload = {
+                instances: [{ prompt: promptStr }],
+                parameters: { "sampleCount": 1 }
+            };
+
+            try {
+                const response = await fetchWithRetry(apiUrl, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                });
+                
+                const result = await response.json();
+                const base64Data = result.predictions?.[0]?.bytesBase64Encoded;
+                
+                if (base64Data) {
+                    visualImg.src = `data:image/png;base64,${base64Data}`;
+                    if (latestGeneratedAIRecipe) {
+                        latestGeneratedAIRecipe.image = visualImg.src; // Keep in-memory for potential import
+                    }
+                    showToast("🎨 美味料理圖生成成功！看起來太誘人了吧！", "success");
+                } else {
+                    throw new Error("Imagen failed to generate image data");
+                }
+            } catch (err) {
+                console.error("Imagen API error:", err);
+                showToast("繪圖限額或忙碌中，請晚點再試！", "error");
+            } finally {
+                const overlay = document.getElementById('imagen-loading-overlay');
+                if (overlay) overlay.remove();
+            }
+        }
+
+        // Import generated AI recipe directly into app state
+        function importAIToRecipes() {
+            if (!latestGeneratedAIRecipe) {
+                showToast("沒有可匯入的 AI 食譜哦！", "info");
+                return;
+            }
+
+            // Assign unique ID to prevent database conflicts
+            const newId = recipes.length + 100;
+            const imported = {
+                ...latestGeneratedAIRecipe,
+                id: newId,
+                image: latestGeneratedAIRecipe.image || "https://images.unsplash.com/photo-1498837167922-ddd27525d352?auto=format&fit=crop&w=600&q=80"
+            };
+
+            recipes.push(imported);
+            renderRecipes(recipes); // Update lists
+            showToast(`成功匯入「${imported.title}」至下方探索食譜中！`, "success");
+
+            // Smooth scroll to recipe explorer
+            document.getElementById('recipe-explorer').scrollIntoView({ behavior: 'smooth' });
+
+            // Automatically open detail so they can see/test servings and timer immediately!
+            setTimeout(() => {
+                openRecipeDetail(newId);
+            }, 800);
+        }
+
+        // Helper to fill input bar
+        function fillChatInput(question) {
+            document.getElementById('ai-chat-input').value = question;
+            sendChatToAI();
+        }
+
+        function handleChatKeyPress(event) {
+            if (event.key === 'Enter') {
+                sendChatToAI();
+            }
+        }
+
+        // Conversational AI Q&A Thread utilizing gemini-3-flash-preview
+        async function sendChatToAI() {
+            const inputEl = document.getElementById('ai-chat-input');
+            const query = inputEl.value.trim();
+            if (!query) return;
+
+            // Clear input
+            inputEl.value = "";
+
+            const chatScreen = document.getElementById('ai-chat-screen');
+            
+            // Append User message to screen
+            const userMsgEl = document.createElement('div');
+            userMsgEl.className = "flex justify-end gap-2.5 max-w-[85%] ml-auto";
+            userMsgEl.innerHTML = `
+                <div class="bg-indigo-50 border border-indigo-100 text-slate-800 p-2.5 rounded-2xl rounded-tr-none font-medium text-xs leading-relaxed">
+                    ${query}
+                </div>
+            `;
+            chatScreen.appendChild(userMsgEl);
+            chatScreen.scrollTop = chatScreen.scrollHeight;
+
+            // Append Loading skeleton
+            const loadEl = document.createElement('div');
+            loadEl.className = "flex gap-2.5 max-w-[85%]" ;
+            loadEl.innerHTML = `
+                <div class="bg-slate-800 text-slate-300 p-2.5 rounded-2xl rounded-tl-none font-medium text-xs flex items-center gap-1.5">
+                    <i class="fa-solid fa-circle-notch animate-spin text-indigo-400"></i> AI 主廚思索中...
+                </div>
+            `;
+            chatScreen.appendChild(loadEl);
+            chatScreen.scrollTop = chatScreen.scrollHeight;
+
+            // Prepare API payload with history
+            const apiKey = ""; // Deploy-time dynamic key
+            const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${apiKey}`;
+
+            aiChatHistory.push({ role: "user", parts: [{ text: query }] });
+
+            const payload = {
+                contents: aiChatHistory,
+                systemInstruction: {
+                    parts: [{ text: "你是一位兼具米其林級廚藝與專業學術營養學知識的 AI 健康助廚。你講話風格溫柔親切、科學客觀、多用台灣上班族熟悉的說法。在回覆時，多提供一些針對下班後省時、好保存、低熱量的自煮實用訣竅。請保持簡明扼要，控制在 150 字以內。" }]
+                }
+            };
+
+            try {
+                const response = await fetchWithRetry(apiUrl, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                });
+                
+                const result = await response.json();
+                const replyText = result.candidates?.[0]?.content?.parts?.[0]?.text;
+                
+                loadEl.remove(); // Remove loading state
+                
+                if (replyText) {
+                    aiChatHistory.push({ role: "model", parts: [{ text: replyText }] });
+
+                    const modelMsgEl = document.createElement('div');
+                    modelMsgEl.className = "flex gap-2.5 max-w-[85%]";
+                    modelMsgEl.innerHTML = `
+                        <div class="bg-indigo-600 text-white p-2.5 rounded-2xl rounded-tl-none font-medium text-xs leading-relaxed">
+                            ${replyText.replace(/\n/g, "<br>")}
+                        </div>
+                    `;
+                    chatScreen.appendChild(modelMsgEl);
+                } else {
+                    throw new Error("Invalid response format");
+                }
+            } catch (err) {
+                console.error("AI Chat Error:", err);
+                loadEl.remove();
+                const errEl = document.createElement('div');
+                errEl.className = "flex gap-2.5 max-w-[85%]";
+                errEl.innerHTML = `
+                    <div class="bg-red-900/60 border border-red-800 text-red-200 p-2.5 rounded-2xl rounded-tl-none font-medium text-xs">
+                        連線不穩定，主廚可能在翻鍋，請您再試一次！
+                    </div>
+                `;
+                chatScreen.appendChild(errEl);
+            } finally {
+                chatScreen.scrollTop = chatScreen.scrollHeight;
+            }
+        }
+
+        // Custom Detail Modal Controller
+        let currentServings = 1;
+        let currentActiveRecipe = null;
+
+        function openRecipeDetail(id) {
+            currentServings = 1; // Reset servings
+            currentActiveRecipe = recipes.find(r => r.id === id);
+            
+            // Stop any active timer
+            clearInterval(activeTimerInterval);
+            
+            document.getElementById('recipe-modal').classList.remove('hidden');
+            renderModalContent();
+        }
+
+        function closeRecipeModal() {
+            clearInterval(activeTimerInterval);
+            document.getElementById('recipe-modal').classList.add('hidden');
+        }
+
+        function adjustServings(delta) {
+            currentServings += delta;
+            if (currentServings < 1) currentServings = 1;
+            renderIngredientsListOnly();
+        }
+
+        // Render ingredients inside the modal based on Servings multiplier
+        function renderIngredientsListOnly() {
+            const ingredientsContainer = document.getElementById('modal-ingredients-list');
+            document.getElementById('servings-display').innerText = currentServings;
+
+            ingredientsContainer.innerHTML = currentActiveRecipe.ingredients.map((ing, idx) => {
+                let qtyDisplay = "";
+                if (typeof ing.baseQty === 'number') {
+                    // Pretty-print float numbers
+                    const qty = ing.baseQty * currentServings;
+                    qtyDisplay = Number(qty.toFixed(1)); 
+                } else {
+                    qtyDisplay = ing.baseQty;
+                }
+
+                return `
+                    <label class="flex items-center justify-between p-2.5 hover:bg-slate-50 rounded-xl transition cursor-pointer border border-transparent hover:border-slate-100">
+                        <div class="flex items-center gap-2.5">
+                            <input type="checkbox" class="w-4.5 h-4.5 text-primary-500 border-slate-300 rounded focus:ring-primary-500">
+                            <span class="text-sm font-medium text-slate-700">${ing.name}</span>
+                        </div>
+                        <span class="text-xs font-bold text-slate-400 bg-slate-100 py-1 px-2.5 rounded-lg">${qtyDisplay} ${ing.unit}</span>
+                    </label>
+                `;
+            }).join('');
+        }
+
+        function renderModalContent() {
+            const container = document.getElementById('modal-content-container');
+            const r = currentActiveRecipe;
+
+            container.innerHTML = `
+                <!-- Image Header -->
+                <div class="relative h-64 sm:h-80 w-full overflow-hidden bg-slate-100">
+                    <img src="${r.image}" alt="${r.title}" class="w-full h-full object-cover" onerror="this.onerror=null;this.src='https://placehold.co/800x400/10b981/ffffff?text=${r.title}';">
+                    <div class="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-transparent"></div>
+                    <div class="absolute bottom-6 left-6 text-white max-w-lg">
+                        <h2 class="text-xl sm:text-2xl font-black">${r.title}</h2>
+                        <p class="text-xs sm:text-sm text-white/80 mt-1">${r.description}</p>
+                    </div>
+                </div>
+
+                <div class="p-6 sm:p-8 space-y-6">
+                    <!-- Nutritional facts & Time -->
+                    <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 bg-primary-50/50 p-4 rounded-2xl border border-primary-100 text-center">
+                        <div>
+                            <span class="block text-[10px] text-slate-400 font-bold uppercase">準備 & 烹調</span>
+                            <span class="text-sm font-black text-slate-800 flex items-center justify-center gap-1 mt-0.5"><i class="fa-regular fa-clock text-primary-500"></i> ${r.prepTime} 分鐘</span>
+                        </div>
+                        <div>
+                            <span class="block text-[10px] text-slate-400 font-bold uppercase">熱量大卡</span>
+                            <span class="text-sm font-black text-slate-800 flex items-center justify-center gap-1 mt-0.5"><i class="fa-solid fa-fire text-secondary-500"></i> ${r.calories} kcal</span>
+                        </div>
+                        <div>
+                            <span class="block text-[10px] text-slate-400 font-bold uppercase">優質蛋白質</span>
+                            <span class="text-sm font-black text-slate-800 flex items-center justify-center gap-1 mt-0.5"><i class="fa-solid fa-shrimp text-blue-500"></i> ${r.protein}</span>
+                        </div>
+                        <div>
+                            <span class="block text-[10px] text-slate-400 font-bold uppercase">淨碳水</span>
+                            <span class="text-sm font-black text-slate-800 flex items-center justify-center gap-1 mt-0.5"><i class="fa-solid fa-wheat-awn text-yellow-600"></i> ${r.carb}</span>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 md:grid-cols-12 gap-6">
+                        <!-- INGREDIENTS LIST (7 cols) -->
+                        <div class="md:col-span-6 space-y-4">
+                            <div class="flex items-center justify-between">
+                                <h3 class="font-black text-slate-900 flex items-center gap-1.5"><i class="fa-solid fa-scale-balanced text-primary-500"></i> 食材清單</h3>
+                                <!-- Servings Adjuster -->
+                                <div class="flex items-center gap-2 bg-slate-100 px-3 py-1 rounded-xl">
+                                    <button onclick="adjustServings(-1)" class="text-slate-500 hover:text-primary-600 font-bold px-1.5">-</button>
+                                    <span class="text-xs font-bold text-slate-700"><span id="servings-display">1</span> 人份</span>
+                                    <button onclick="adjustServings(1)" class="text-slate-500 hover:text-primary-600 font-bold px-1.5">+</button>
+                                </div>
+                            </div>
+                            
+                            <p class="text-xs text-slate-400 font-medium">💡 勾選手邊沒有的食材，一鍵加入下班採買清單：</p>
+                            
+                            <div class="space-y-1.5 max-h-[300px] overflow-y-auto pr-1" id="modal-ingredients-list">
+                                <!-- Loaded dynamically via adjustServings/renderIngredientsList -->
+                            </div>
+
+                            <button onclick="addSelectedToShoppingList()" class="w-full py-3 bg-secondary-500 hover:bg-secondary-600 text-white font-bold text-sm rounded-xl shadow transition flex items-center justify-center gap-1.5">
+                                <i class="fa-solid fa-cart-plus"></i> 將缺少的食材加入採買清單
+                            </button>
+                        </div>
+
+                        <!-- COOKING INSTRUCTIONS & TIMER (5 cols) -->
+                        <div class="md:col-span-6 space-y-4">
+                            <h3 class="font-black text-slate-900 flex items-center gap-1.5"><i class="fa-solid fa-list-check text-primary-500"></i> 料理步驟</h3>
+                            
+                            <!-- Timer Widget -->
+                            <div class="bg-slate-900 rounded-2xl p-4 text-white flex items-center justify-between gap-4 shadow-inner">
+                                <div class="flex items-center gap-2.5">
+                                    <div class="bg-primary-500/20 text-primary-400 p-2.5 rounded-xl">
+                                        <i class="fa-solid fa-stopwatch text-xl"></i>
+                                    </div>
+                                    <div>
+                                        <p class="text-[10px] text-slate-400 font-bold uppercase">步驟計時器</p>
+                                        <p class="text-lg font-black tracking-wide" id="timer-display">00:00</p>
+                                    </div>
+                                </div>
+                                <div class="flex gap-2">
+                                    <button id="timer-btn-control" onclick="toggleTimer()" disabled class="bg-primary-500 hover:bg-primary-600 disabled:bg-slate-700 disabled:cursor-not-allowed text-white p-2.5 rounded-xl transition text-xs font-bold">
+                                        啟動
+                                    </button>
+                                    <button onclick="resetTimer()" class="bg-slate-800 hover:bg-slate-700 text-slate-400 hover:text-white p-2.5 rounded-xl transition">
+                                        <i class="fa-solid fa-arrow-rotate-left"></i>
+                                    </button>
+                                </div>
+                            </div>
+
+                            <!-- Cooking Steps Checklist -->
+                            <div class="space-y-3 max-h-[280px] overflow-y-auto pr-1">
+                                ${r.instructions.map((inst, index) => `
+                                    <div class="p-3 bg-slate-50 border border-slate-100 rounded-xl space-y-2 relative">
+                                        <div class="flex items-start gap-2.5">
+                                            <span class="bg-primary-500/10 text-primary-600 text-xs font-extrabold w-5 h-5 rounded-full flex items-center justify-center flex-shrink-0 mt-0.5">${index + 1}</span>
+                                            <p class="text-xs sm:text-sm text-slate-600 font-medium leading-relaxed">${inst.step}</p>
+                                        </div>
+                                        ${inst.timer ? `
+                                            <button onclick="setTimerValue(${inst.timer}, this)" class="text-[10px] font-bold text-primary-600 bg-white hover:bg-primary-50 border border-primary-200 py-1 px-2 rounded-lg transition inline-flex items-center gap-1">
+                                                <i class="fa-solid fa-clock text-[9px]"></i> 設定此步驟計時 (${inst.timer} 分鐘)
+                                            </button>
+                                        ` : ''}
+                                    </div>
+                                `).join('')}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `;
+            
+            renderIngredientsListOnly();
+        }
+
+        // Add Checked/Selected Items to shopping list
+        function addSelectedToShoppingList() {
+            const listItems = document.querySelectorAll('#modal-ingredients-list input[type="checkbox"]');
+            let addedCount = 0;
+            
+            listItems.forEach((checkbox, index) => {
+                // If it is checked, means user is missing this item
+                if (checkbox.checked) {
+                    const ing = currentActiveRecipe.ingredients[index];
+                    const qtyDisplay = typeof ing.baseQty === 'number' ? (ing.baseQty * currentServings).toFixed(1) : ing.baseQty;
+                    
+                    // Prevent exact duplicates with same recipe info
+                    const itemString = `${ing.name} (${qtyDisplay}${ing.unit})`;
+                    
+                    if (!shoppingList.includes(itemString)) {
+                        shoppingList.push(itemString);
+                        addedCount++;
+                    }
+                }
+            });
+
+            if (addedCount > 0) {
+                localStorage.setItem('afterwork_shopping_list', JSON.stringify(shoppingList));
+                updateShoppingListUI();
+                showToast(`成功加入 ${addedCount} 項食材至採買清單！`, "success");
+            } else {
+                showToast("請先勾選您想採買的食材哦！", "info");
+            }
+        }
+
+        // TIMER UTILITIES
+        let timerSeconds = 0;
+        let isTimerRunning = false;
+        let originalTimerSeconds = 0;
+
+        function setTimerValue(minutes, buttonElement) {
+            // Highlight step timer button
+            document.querySelectorAll('#recipe-modal button').forEach(b => b.classList.remove('ring-2', 'ring-primary-500'));
+            if(buttonElement) buttonElement.classList.add('ring-2', 'ring-primary-500');
+
+            clearInterval(activeTimerInterval);
+            timerSeconds = minutes * 60;
+            originalTimerSeconds = timerSeconds;
+            isTimerRunning = false;
+            
+            const timerControlBtn = document.getElementById('timer-btn-control');
+            timerControlBtn.disabled = false;
+            timerControlBtn.innerText = "開始";
+            timerControlBtn.className = "bg-primary-500 hover:bg-primary-600 text-white p-2.5 rounded-xl transition text-xs font-bold";
+
+            updateTimerDisplay();
+            showToast(`計時器設定為 ${minutes} 分鐘！`, "info");
+        }
+
+        function toggleTimer() {
+            const btn = document.getElementById('timer-btn-control');
+            if (isTimerRunning) {
+                // Pause
+                clearInterval(activeTimerInterval);
+                isTimerRunning = false;
+                btn.innerText = "繼續";
+                btn.className = "bg-primary-500 hover:bg-primary-600 text-white p-2.5 rounded-xl transition text-xs font-bold";
+            } else {
+                // Start
+                isTimerRunning = true;
+                btn.innerText = "暫停";
+                btn.className = "bg-red-500 hover:bg-red-600 text-white p-2.5 rounded-xl transition text-xs font-bold";
+                
+                activeTimerInterval = setInterval(() => {
+                    if (timerSeconds > 0) {
+                        timerSeconds--;
+                        updateTimerDisplay();
+                    } else {
+                        // Time is up!
+                        clearInterval(activeTimerInterval);
+                        isTimerRunning = false;
+                        btn.innerText = "時間到！";
+                        btn.className = "bg-slate-700 cursor-not-allowed text-white p-2.5 rounded-xl transition text-xs font-bold";
+                        btn.disabled = true;
+                        
+                        // Audio Alert using Web Audio API (Synthesizing safe retro sound)
+                        playBeepSound();
+                        showToast("🚨 時間到！料理好囉，趕快查看下一步！", "info");
+                    }
+                }, 1000);
+            }
+        }
+
+        function resetTimer() {
+            clearInterval(activeTimerInterval);
+            timerSeconds = originalTimerSeconds;
+            isTimerRunning = false;
+            
+            const btn = document.getElementById('timer-btn-control');
+            if (originalTimerSeconds > 0) {
+                btn.disabled = false;
+                btn.innerText = "開始";
+                btn.className = "bg-primary-500 hover:bg-primary-600 text-white p-2.5 rounded-xl transition text-xs font-bold";
+            } else {
+                btn.disabled = true;
+                btn.innerText = "啟動";
+            }
+            updateTimerDisplay();
+        }
+
+        function updateTimerDisplay() {
+            const mins = Math.floor(timerSeconds / 60);
+            const secs = timerSeconds % 60;
+            document.getElementById('timer-display').innerText = `${mins.toString().padStart(2, '0')}:${secs.toString().padStart(2, '0')}`;
+        }
+
+        // Web Audio synthesized sound effect
+        function playBeepSound() {
+            try {
+                const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+                
+                // Play 3 cute consecutive kitchen beeps
+                let times = [0, 0.3, 0.6];
+                times.forEach(t => {
+                    const osc = audioCtx.createOscillator();
+                    const gain = audioCtx.createGain();
+                    
+                    osc.connect(gain);
+                    gain.connect(audioCtx.destination);
+                    
+                    osc.type = 'sine';
+                    osc.frequency.setValueAtTime(880, audioCtx.currentTime + t); // A5 note
+                    
+                    gain.gain.setValueAtTime(0.15, audioCtx.currentTime + t);
+                    gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + t + 0.15);
+                    
+                    osc.start(audioCtx.currentTime + t);
+                    osc.stop(audioCtx.currentTime + t + 0.15);
+                });
+            } catch (e) {
+                console.log("Audio not allowed / enabled by browser permissions.", e);
+            }
+        }
+
+        // SHOPPING LIST CONTROLLER
+        function updateShoppingListUI() {
+            const listContainer = document.getElementById('shopping-list-items');
+            const badge = document.getElementById('cart-badge');
+            const emptyMsg = document.getElementById('shopping-empty-msg');
+
+            if (shoppingList.length === 0) {
+                listContainer.innerHTML = '';
+                listContainer.appendChild(emptyMsg);
+                emptyMsg.classList.remove('hidden');
+                badge.classList.add('hidden');
+                return;
+            }
+
+            emptyMsg.classList.add('hidden');
+            badge.classList.remove('hidden');
+            badge.innerText = shoppingList.length;
+
+            listContainer.innerHTML = shoppingList.map((item, index) => `
+                <div class="flex items-center justify-between p-3 bg-slate-50 border border-slate-100 hover:border-slate-200 rounded-xl transition">
+                    <div class="flex items-center gap-2.5">
+                        <input type="checkbox" onchange="toggleBoughtItem(this)" class="w-4 h-4 text-primary-500 border-slate-300 rounded focus:ring-primary-500">
+                        <span class="text-sm font-semibold text-slate-700 line-through-label transition">${item}</span>
+                    </div>
+                    <button onclick="removeShoppingItem(${index})" class="text-xs text-slate-400 hover:text-red-500 p-1 transition" title="移除食材">
+                        <i class="fa-regular fa-trash-can"></i>
+                    </button>
+                </div>
+            `).join('');
+        }
+
+        function toggleBoughtItem(checkbox) {
+            const label = checkbox.nextElementSibling;
+            if (checkbox.checked) {
+                label.classList.add('line-through', 'text-slate-400');
+            } else {
+                label.classList.remove('line-through', 'text-slate-400');
+            }
+        }
+
+        function removeShoppingItem(index) {
+            shoppingList.splice(index, 1);
+            localStorage.setItem('afterwork_shopping_list', JSON.stringify(shoppingList));
+            updateShoppingListUI();
+            showToast("已移除採買食材", "info");
+        }
+
+        function clearShoppingList() {
+            shoppingList = [];
+            localStorage.setItem('afterwork_shopping_list', JSON.stringify(shoppingList));
+            updateShoppingListUI();
+            showToast("已清空採買清單！", "success");
+        }
+
+        function copyShoppingList() {
+            if (shoppingList.length === 0) {
+                showToast("採買清單內沒有任何食材可複製！", "info");
+                return;
+            }
+
+            const headerText = "🛒【下班後半小時健康料理】今晚採買食材清單：\n";
+            const itemsText = shoppingList.map(item => `- [ ] ${item}`).join('\n');
+            const finalText = headerText + itemsText;
+
+            // Copy utilizing fallback compatibility mechanism
+            const tempTextarea = document.createElement('textarea');
+            tempTextarea.value = finalText;
+            document.body.appendChild(tempTextarea);
+            tempTextarea.select();
+            document.execCommand('copy');
+            document.body.removeChild(tempTextarea);
+
+            showToast("📋 已複製清單到剪貼簿，趕緊傳到 Line 採購吧！", "success");
+        }
+
+        // WEEKLY MEAL PLANNER CONTROLLER
+        function renderPlanner() {
+            const container = document.getElementById('planner-container');
+            const days = Object.keys(planner);
+
+            container.innerHTML = days.map(day => {
+                const plannedRecipe = planner[day];
+                
+                let cardHtml = "";
+                if (plannedRecipe) {
+                    cardHtml = `
+                        <div class="flex items-center justify-between bg-primary-50 border border-primary-200 p-3.5 rounded-2xl w-full">
+                            <div class="flex items-center gap-3">
+                                <img src="${plannedRecipe.image}" class="w-12 h-12 rounded-lg object-cover" onerror="this.onerror=null;this.src='https://placehold.co/100x100/10b981/ffffff?text=${plannedRecipe.title}';">
+                                <div>
+                                    <p class="text-sm font-black text-slate-800">${plannedRecipe.title}</p>
+                                    <p class="text-xs text-slate-400 font-bold flex items-center gap-1"><i class="fa-regular fa-clock"></i> ${plannedRecipe.prepTime} 分鐘 • ${plannedRecipe.calories} kcal</p>
+                                </div>
+                            </div>
+                            <div class="flex gap-1.5">
+                                <button onclick="openRecipeDetail(${plannedRecipe.id})" class="bg-white hover:bg-slate-100 border border-slate-200 text-slate-600 font-bold text-xs py-1.5 px-3 rounded-xl transition">
+                                    食譜
+                                </button>
+                                <button onclick="removeFromPlanner('${day}')" class="text-slate-400 hover:text-red-500 p-1.5 transition">
+                                    <i class="fa-regular fa-circle-xmark text-lg"></i>
+                                </button>
+                            </div>
+                        </div>
+                    `;
+                } else {
+                    cardHtml = `
+                        <div class="border border-dashed border-slate-200 bg-white p-4 rounded-2xl flex items-center justify-between text-slate-400 w-full">
+                            <span class="text-xs font-bold text-slate-400"><i class="fa-solid fa-basket-shopping text-[10px] mr-1"></i> 今晚吃得清爽健康...</span>
+                            <button onclick="showQuickAddModal('${day}')" class="text-xs font-bold text-primary-500 hover:text-primary-600 bg-primary-50 hover:bg-primary-100/80 px-3 py-1.5 rounded-xl transition flex items-center gap-1">
+                                <i class="fa-solid fa-plus text-[10px]"></i> 點選食譜
+                            </button>
+                        </div>
+                    `;
+                }
+
+                return `
+                    <div class="flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-4 p-1">
+                        <div class="sm:w-32 flex-shrink-0">
+                            <span class="inline-block bg-slate-900 text-white text-xs font-black py-1 px-3 rounded-full shadow-sm">${day}</span>
+                        </div>
+                        <div class="flex-grow">
+                            ${cardHtml}
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        // Quick dropdown selector to add recipe to planner
+        function addToPlannerDropdown(recipeId) {
+            // Choose first available empty day to add, or show picker
+            const emptyDay = Object.keys(planner).find(day => planner[day] === null);
+            const r = recipes.find(item => item.id === recipeId);
+
+            if (emptyDay) {
+                planner[emptyDay] = r;
+                localStorage.setItem('afterwork_planner', JSON.stringify(planner));
+                renderPlanner();
+                showToast(`成功將「${r.title}」排入 ${emptyDay} 晚餐！`, "success");
+            } else {
+                // Default to Monday if all filled
+                planner["週一 (Mon)"] = r;
+                localStorage.setItem('afterwork_planner', JSON.stringify(planner));
+                renderPlanner();
+                showToast(`所有日子都排滿了，已為您替換至 週一 (Mon)！`, "info");
+            }
+        }
+
+        function removeFromPlanner(day) {
+            planner[day] = null;
+            localStorage.setItem('afterwork_planner', JSON.stringify(planner));
+            renderPlanner();
+            showToast("已從每週規劃中移除", "info");
+        }
+
+        // Auto random planner filler
+        function autoFillPlanner() {
+            const shuffled = [...recipes].sort(() => 0.5 - Math.random());
+            const days = Object.keys(planner);
+            
+            days.forEach((day, index) => {
+                // Ensure variety, cycle if recipes pool smaller than 5
+                planner[day] = shuffled[index % shuffled.length];
+            });
+
+            localStorage.setItem('afterwork_planner', JSON.stringify(planner));
+            renderPlanner();
+            showToast("🪄 神奇魔法！已自動推薦您一週完美晚餐計劃！", "success");
+        }
+
+        // Quick Add Modal to choose recipe specifically for a day
+        function showQuickAddModal(day) {
+            // Render a custom modal selector using existing modal mechanism
+            const container = document.getElementById('modal-content-container');
+            document.getElementById('recipe-modal').classList.remove('hidden');
+
+            container.innerHTML = `
+                <div class="p-6 sm:p-8 space-y-4">
+                    <h2 class="text-xl font-black text-slate-900 flex items-center gap-2">
+                        <i class="fa-solid fa-calendar-day text-primary-500"></i> 為 ${day} 選擇今晚晚餐
+                    </h2>
+                    <p class="text-xs text-slate-400">點選下方美味食譜，輕鬆填滿晚餐行程表：</p>
+                    
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 max-h-[400px] overflow-y-auto pr-2">
+                        ${recipes.map(r => `
+                            <div onclick="selectRecipeForDay('${day}', ${r.id})" class="flex items-center gap-3 p-3 bg-slate-50 border border-slate-100 hover:border-primary-200 rounded-2xl cursor-pointer hover:shadow transition">
+                                <img src="${r.image}" class="w-14 h-14 rounded-xl object-cover" onerror="this.onerror=null;this.src='https://placehold.co/100x100/10b981/ffffff?text=${r.title}';">
+                                <div>
+                                    <h4 class="text-sm font-bold text-slate-800">${r.title}</h4>
+                                    <span class="text-[10px] text-slate-400 font-bold">${r.prepTime} 分鐘 • ${r.calories} kcal</span>
+                                </div>
+                            </div>
+                        `).join('')}
+                    </div>
+                </div>
+            `;
+        }
+
+        function selectRecipeForDay(day, recipeId) {
+            const r = recipes.find(item => item.id === recipeId);
+            planner[day] = r;
+            localStorage.setItem('afterwork_planner', JSON.stringify(planner));
+            renderPlanner();
+            closeRecipeModal();
+            showToast(`成功安排 ${day} 享用 ${r.title}！`, "success");
+        }
+
+    </script>
+</body>
+</html>
